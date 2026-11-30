@@ -117,7 +117,7 @@ export function Header() {
         </button>
 
         <Link href="/" className="shrink-0">
-          <Logo altura={36} />
+          <Logo altura={46} />
         </Link>
 
         <div className="hidden grow justify-center md:flex">

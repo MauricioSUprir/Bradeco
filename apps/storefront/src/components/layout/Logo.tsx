@@ -1,49 +1,47 @@
-import { SimboloCereja } from "@/components/marca/SimboloCereja";
+import { CAMINHO_CABINHO, CAMINHO_CEREJA, ESPESSURA_CABINHO } from "@/components/marca/SimboloCereja";
 
 /**
- * Logo da Cherry Beauty — recriação vetorial da identidade da marca: o "C"
- * de cereja, "herry" em Fraunces bem pesada e "Beauty" em Lexend, tudo no
- * vinho da marca (#8F1239).
+ * Logo da Cherry: o "C" de cereja seguido de "herry", no vinho da marca
+ * (#8F1239). Só "Cherry", sem "Beauty" (pedido da loja, 30/11/2026).
+ *
+ * É desenho vetorial fixo, montado sobre a peça de identidade enviada pela
+ * loja: o C foi traçado sobre ela e o "herry" são os contornos da Playfair
+ * Display 700 (licença OFL) nas medidas da peça. Por ser contorno e não
+ * texto, o logo sai igual em qualquer tela, sem depender de fonte carregar.
  *
  * Acessibilidade: o desenho é decorativo (aria-hidden) e o nome aparece uma
  * única vez, em sr-only, para o leitor de tela não repetir o texto visível.
  */
+const CAMINHO_HERRY = "M180.9 80.2V124.1Q184.1 117.5 189.6 114.9Q195 112.2 201.8 112.2Q207.2 112.2 210.6 113.6Q213.9 115 215.8 117.2Q217.9 119.6 218.9 123.4Q219.8 127.3 219.8 133.8V168.1Q219.8 173.5 221.7 175.4Q223.5 177.3 228 177.3V180Q225.6 179.9 220.7 179.7Q215.8 179.5 211.2 179.5Q206.3 179.5 201.6 179.7Q196.9 179.9 194.6 180V177.3Q198.4 177.3 199.9 175.4Q201.5 173.5 201.5 168.1V128.5Q201.5 125.3 200.8 122.9Q200.2 120.5 198.5 119.2Q196.8 117.8 193.6 117.8Q190.1 117.8 187.2 119.7Q184.4 121.6 182.7 124.9Q180.9 128.3 180.9 132.6V168.1Q180.9 173.5 182.5 175.4Q184.1 177.3 187.8 177.3V180Q185.5 179.9 181.1 179.7Q176.7 179.5 172 179.5Q167.1 179.5 162 179.7Q156.9 179.9 154.4 180V177.3Q158.9 177.3 160.7 175.4Q162.6 173.5 162.6 168.1V95.5Q162.6 89.8 160.8 87Q159.1 84.3 154.4 84.3V81.6Q158.5 82 162.3 82Q167.6 82 172.3 81.5Q177 81.1 180.9 80.2Z M260.7 112.2Q271.9 112.2 278.3 118.9Q284.7 125.6 284.7 140.6H242.7L242.5 138.2H268.6Q268.8 131.9 267.9 126.6Q267 121.3 265.1 118.1Q263.1 114.9 259.9 114.9Q255.5 114.9 252.4 120.5Q249.3 126.1 248.6 139.1L249 139.9Q248.8 141.5 248.8 143.2Q248.7 144.8 248.7 146.6Q248.7 155.4 251.2 160.9Q253.7 166.4 257.5 168.9Q261.3 171.3 265.3 171.3Q268 171.3 270.8 170.5Q273.7 169.7 276.6 167.5Q279.6 165.3 282.1 161.1L284.4 161.9Q283 166.7 279.6 171.3Q276.3 175.9 271.2 178.8Q266 181.8 258.9 181.8Q250.3 181.8 243.7 178.1Q237 174.4 233.3 166.9Q229.5 159.3 229.5 147.7Q229.5 135.8 233.5 128Q237.5 120.1 244.6 116.2Q251.7 112.2 260.7 112.2Z M331.1 112.2Q335.3 112.2 337.9 114Q340.4 115.7 341.6 118.4Q342.8 121.1 342.8 124Q342.8 128.7 340.1 131.7Q337.3 134.7 332.9 134.7Q328.4 134.7 325.9 132.5Q323.4 130.3 323.4 126.5Q323.4 123 325 120.6Q326.7 118.2 329 116.7Q327.3 116.1 325.5 116.7Q323 117.1 320.8 118.7Q318.6 120.3 317.1 122.7Q315.6 125 314.7 127.8Q313.9 130.5 313.9 133.1V166.9Q313.9 173 316.9 175.2Q319.8 177.3 325.9 177.3V180Q322.9 179.9 317.3 179.7Q311.7 179.5 305.6 179.5Q300.4 179.5 295.2 179.7Q290 179.9 287.3 180V177.3Q291.8 177.3 293.7 175.4Q295.5 173.5 295.5 168.1V127.9Q295.5 122.2 293.8 119.4Q292 116.7 287.3 116.7V114Q291.4 114.4 295.2 114.4Q300.6 114.4 305.2 113.9Q309.9 113.5 313.9 112.6V124.5Q315.4 121 317.9 118.2Q320.4 115.5 323.8 113.8Q327.1 112.2 331.1 112.2Z M385.9 112.2Q390 112.2 392.6 114Q395.2 115.7 396.4 118.4Q397.6 121.1 397.6 124Q397.6 128.7 394.9 131.7Q392.1 134.7 387.6 134.7Q383.2 134.7 380.7 132.5Q378.1 130.3 378.1 126.5Q378.1 123 379.8 120.6Q381.4 118.2 383.8 116.7Q382 116.1 380.3 116.7Q377.8 117.1 375.6 118.7Q373.4 120.3 371.9 122.7Q370.4 125 369.5 127.8Q368.6 130.5 368.6 133.1V166.9Q368.6 173 371.6 175.2Q374.6 177.3 380.6 177.3V180Q377.7 179.9 372.1 179.7Q366.4 179.5 360.4 179.5Q355.2 179.5 350 179.7Q344.7 179.9 342.1 180V177.3Q346.6 177.3 348.4 175.4Q350.3 173.5 350.3 168.1V127.9Q350.3 122.2 348.5 119.4Q346.8 116.7 342.1 116.7V114Q346.2 114.4 350 114.4Q355.3 114.4 360 113.9Q364.7 113.5 368.6 112.6V124.5Q370.2 121 372.7 118.2Q375.2 115.5 378.6 113.8Q381.9 112.2 385.9 112.2Z M459.2 114V116.6Q456.8 117.3 454.6 119.6Q452.4 121.9 450.4 127.6L432.5 178L427.7 187L400 123.8Q397.7 118.9 395.6 117.8Q393.5 116.7 392.1 116.7V114Q396.2 114.4 400.8 114.6Q405.3 114.8 409.5 114.8Q414.7 114.8 419.1 114.5Q423.4 114.3 427.3 114V116.7Q424.6 116.7 422.4 117Q420.2 117.3 419.4 118.8Q418.6 120.3 420.1 123.9L436.1 162.7L435 163.4L444.5 137Q446.9 130.1 446.5 125.7Q446.1 121.3 443.7 119.1Q441.2 116.9 437.1 116.6V114Q439.1 114.1 441.3 114.2Q443.5 114.3 445.6 114.4Q447.7 114.5 449.4 114.5Q452 114.5 454.7 114.3Q457.5 114.2 459.2 114ZM432.5 178 427.5 191.7Q426.3 194.9 425 197.2Q423.7 199.4 422 200.8Q420.2 202.3 417.4 203.2Q414.6 204 410.9 204Q407.8 204 404.6 202.9Q401.4 201.9 399.2 199.6Q397 197.4 397 193.7Q397 189.8 399.8 187.5Q402.6 185.1 407.2 185.1Q411.4 185.1 414.1 187.2Q416.7 189.2 416.7 193.2Q416.7 195.7 415.1 198Q413.5 200.2 410.4 201.4Q411.1 201.5 411.9 201.5Q412.8 201.6 413.3 201.6Q417.1 201.6 420.1 199.1Q423.1 196.7 424.9 191.5L429.4 178.4Z";
+
+// recorte do quadro onde o logo cabe inteiro (largura ÷ altura ≈ 2,28)
+const LARGURA = 452;
+const ALTURA = 198;
+
 export function Logo({ altura = 28 }: { altura?: number }) {
-  const corpo = altura * 0.9; // tamanho da letra do "Cherry"
   return (
     <span className="inline-flex items-center" style={{ height: altura }}>
       <span className="sr-only">Cherry Beauty</span>
-      <span
+      <svg
         aria-hidden="true"
-        className="inline-flex items-baseline whitespace-nowrap leading-none"
-        style={{ color: "#8F1239" }}
+        focusable="false"
+        viewBox={`10 16 ${LARGURA} ${ALTURA}`}
+        height={altura}
+        width={(altura * LARGURA) / ALTURA}
+        fill="#8F1239"
       >
-        <span
-          className="inline-flex items-baseline"
-          style={{
-            fontFamily: "var(--font-fraunces), Georgia, serif",
-            fontWeight: 800,
-            fontSize: corpo,
-            letterSpacing: "-0.025em",
-          }}
-        >
-          <SimboloCereja
-            altura="0.98em"
-            style={{ alignSelf: "flex-end", marginRight: "-0.04em", marginBottom: "-0.02em" }}
+        <g transform="translate(10 15) scale(0.33333)">
+          <path d={CAMINHO_CEREJA} />
+          <path
+            d={CAMINHO_CABINHO}
+            stroke="#8F1239"
+            strokeWidth={ESPESSURA_CABINHO}
+            fill="none"
+            strokeLinecap="round"
           />
-          herry
-        </span>
-        <span
-          style={{
-            fontFamily: "var(--font-lexend), Arial, sans-serif",
-            fontWeight: 500,
-            fontSize: corpo * 0.64,
-            marginLeft: corpo * 0.16,
-          }}
-        >
-          Beauty
-        </span>
-      </span>
+        </g>
+        <path d={CAMINHO_HERRY} />
+      </svg>
     </span>
   );
 }

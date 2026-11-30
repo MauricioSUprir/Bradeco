@@ -36,8 +36,8 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 - Repositório **público**, com publicação no **Render**. Nunca entra no repositório: senha, chave, token, dado de cliente, backup, custo, número de venda e margem.
 - **Identidade visual** (peça enviada pela loja em 30/11/2026):
   - Cores: vinho #8F1239 (principal), creme #FFF8F1 (fundo), rosa #F3DCE2 (apoio) e marrom #302426 (texto).
-  - Fontes: Fraunces nos títulos e no "Cherry", Lexend no texto, nos botões e no "Beauty".
-  - Logo: o "C" de cereja, recriado em vetor (`Logo.tsx`, `SimboloCereja.tsx`) até chegarem os arquivos oficiais.
+  - Fontes do site: Fraunces nos títulos e Lexend no texto e nos botões (as mais próximas do título e da frase da peça).
+  - Logo: **só "Cherry", sem "Beauty"** (pedido da loja, 30/11/2026). É desenho vetorial fixo (`Logo.tsx`): o "C" de cereja traçado sobre a peça (`SimboloCereja.tsx`, também usado nos ícones) e o "herry" com os contornos da Playfair Display 700 nas medidas da peça. Vale até chegarem os arquivos oficiais.
   - Contraste: o vinho passa como texto e como fundo de texto branco em todo lugar.
 - **Nada da BeautyNow no ar:**
   - sem link para a loja deles;

@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-linha bg-superficie">
       <div className="container-bn grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Logo altura={24} />
+          <Logo altura={34} />
           <p className="mt-3 max-w-[28ch] text-[0.875rem] leading-relaxed text-grafite">
             {copy.marca.slogan}
           </p>

@@ -666,7 +666,7 @@ function CabecalhoCheckout() {
     <header className="border-b border-linha bg-white">
       <div className="container-bn flex h-16 items-center justify-between">
         <Link href="/">
-          <Logo altura={24} />
+          <Logo altura={34} />
         </Link>
         <p className="hidden items-center gap-4 text-[0.8125rem] text-grafite sm:flex">
           <span>🔒 {copy.checkout.seguro}</span>
