@@ -52,38 +52,38 @@ const paginas: Record<string, { titulo: string; paragrafos: string[] }> = {
   "politica-de-privacidade": {
     titulo: "Política de privacidade",
     paragrafos: [
-      `Esta política descreve como a ${LOJA.nome} trata seus dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).`,
-      "Coletamos apenas os dados necessários para processar seu pedido (nome, CPF ou CNPJ, e-mail, telefone e endereço de entrega) e, com seu consentimento, para comunicações de marketing. Você pode revogar o consentimento a qualquer momento.",
-      "Usamos cookies necessários para o site funcionar (sacola, login e segurança). Com a sua permissão no aviso de cookies (categoria Desempenho), registramos como você navega no site — páginas e produtos vistos, buscas, itens colocados na sacola e etapas da compra — e gravamos a navegação com os campos de formulário mascarados, usando a ferramenta PostHog (servidores nos Estados Unidos). Quando você está na sua conta, esse histórico fica ligado ao seu e-mail, para entendermos a sua jornada e melhorar o atendimento. Sem a permissão, nada disso é coletado. Você muda a escolha quando quiser em “Preferências de cookies”, no rodapé.",
-      "Não vendemos nem compartilhamos seus dados com terceiros, exceto os operadores estritamente necessários à operação: meios de pagamento, transportadoras, emissão de nota fiscal e, quando você autoriza, a ferramenta de medição (PostHog).",
+      `Esta política explica como a ${LOJA.nome} trata os seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). A controladora dos dados é a ${NEGOCIO.nomeLegal}${NEGOCIO.cnpj ? `, CNPJ ${NEGOCIO.cnpj}` : ""}${NEGOCIO.endereco ? `, ${enderecoEmLinha(NEGOCIO.endereco)}` : ""}.`,
+      "Coletamos só o que é preciso para atender o seu pedido: nome, CPF, e-mail, telefone e endereço de entrega. Com o seu consentimento, usamos o e-mail para novidades e ofertas, e você pode cancelar quando quiser.",
+      "Usamos cookies necessários para o site funcionar (sacola, login e segurança). Ferramentas de medição de navegação só funcionam se você permitir no aviso de cookies, e você muda a escolha quando quiser em “Preferências de cookies”, no rodapé.",
+      "Não vendemos seus dados. Eles só são compartilhados com quem participa da operação, na medida do necessário: meio de pagamento, transportadora, emissão de nota fiscal e, se você permitir, as ferramentas de medição.",
       `Para exercer seus direitos de titular (acesso, correção, exclusão, portabilidade), escreva para ${NEGOCIO.email}. Respondemos dentro dos prazos da LGPD.`,
     ],
   },
   "termos-de-uso": {
     titulo: "Termos de uso",
     paragrafos: [
-      `Ao utilizar o site da ${LOJA.nome} você concorda com estes termos, com a legislação brasileira aplicável ao comércio eletrônico (Decreto nº 7.962/2013) e com o Código de Defesa do Consumidor.`,
-      "Os preços e condições promocionais são válidos enquanto exibidos no site. Boleto somente à vista; cartão em até 6x sem juros; Pix com 5% de desconto.",
+      `Ao usar o site da ${LOJA.nome} você concorda com estes termos, com as regras do comércio eletrônico (Decreto nº 7.962/2013) e com o Código de Defesa do Consumidor. A ${LOJA.nome} é uma marca da ${NEGOCIO.nomeLegal}${NEGOCIO.cnpj ? `, CNPJ ${NEGOCIO.cnpj}` : ""}${NEGOCIO.endereco ? `, ${enderecoEmLinha(NEGOCIO.endereco)}` : ""}.`,
+      "Os preços valem enquanto aparecem no site. As formas de pagamento, o frete e o prazo de entrega aparecem no fechamento da compra, antes de você confirmar o pedido.",
       "As imagens são ilustrativas e as embalagens podem variar conforme o lote do fabricante. Informações de uso e composição seguem o que consta na embalagem do produto.",
-      "Em caso de divergência de estoque, o pedido pode ser cancelado com reembolso integral e comunicação imediata.",
+      "Se faltar estoque de um produto já pago, avisamos na hora e devolvemos o valor integral.",
       `Dúvidas sobre estes termos: fale com a gente ${contato}.`,
     ],
   },
   "politica-de-entrega": {
     titulo: "Política de entrega",
     paragrafos: [
-      "Pedidos aprovados até 15h em dias úteis são despachados no mesmo dia. Os prazos exibidos no checkout contam a partir do despacho.",
-      "A entrega é feita por transportadoras parceiras e Correios, com rastreio ponta a ponta. O código de rastreio é enviado assim que o pedido é despachado.",
-      "Se a entrega falhar por endereço incorreto ou ausência de recebedor após duas tentativas, o pedido retorna ao nosso centro de distribuição e nossa equipe entra em contato.",
-      `Precisa de uma entrega com urgência ou combinada? Fale com a gente ${contato}.`,
+      "O valor do frete e o prazo de entrega para o seu CEP aparecem no fechamento da compra, antes do pagamento.",
+      "Quando o pedido sai para entrega, você recebe por e-mail o código de rastreio.",
+      "Se a entrega não acontecer por endereço incorreto ou por não haver quem receba, o pedido volta para a gente e entramos em contato para combinar uma nova entrega.",
+      `Dúvidas sobre a sua entrega? Fale com a gente ${contato}.`,
     ],
   },
   "trocas-e-devolucoes": {
     titulo: "Trocas e devoluções",
     paragrafos: [
-      "Direito de arrependimento: você pode desistir da compra em até 7 dias corridos após o recebimento (CDC, art. 49), com reembolso integral, inclusive do frete. O produto deve estar sem uso e na embalagem original.",
-      "Produto com defeito ou avaria de transporte: comunique em até 30 dias e faremos a troca ou o reembolso, com frete de retorno por nossa conta.",
-      `Para iniciar qualquer troca, fale com a gente ${contato} informando o número do pedido.`,
+      "Direito de arrependimento: você pode desistir da compra em até 7 dias corridos depois de receber o produto (Código de Defesa do Consumidor, art. 49), com devolução integral do valor pago, inclusive o frete.",
+      "Produto com defeito ou avaria no transporte: avise em até 30 dias depois de receber e fazemos a troca ou devolvemos o valor, com o frete de volta por nossa conta.",
+      `Para pedir troca ou devolução, fale com a gente ${contato} com o número do pedido.`,
     ],
   },
 };

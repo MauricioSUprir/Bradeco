@@ -36,7 +36,7 @@ const faq: Array<{ pergunta: string; resposta: string }> = LOJA.b2b && !LOJA.pre
       {
         pergunta: "Posso trocar ou devolver um produto?",
         resposta:
-          "Sim. Você tem 7 dias corridos após o recebimento para desistir da compra (CDC, art. 49), com reembolso integral. Produtos com defeito têm prazo de 30 dias. Fale com a gente pelo WhatsApp para iniciar a troca.",
+          `Sim. Você tem 7 dias corridos depois de receber para desistir da compra (Código de Defesa do Consumidor, art. 49), com devolução integral do valor. Produto com defeito: avise em até 30 dias. Para começar, escreva para ${NEGOCIO.email} com o número do pedido.`,
       },
       {
         pergunta: "Como acompanho meu pedido?",
@@ -73,12 +73,12 @@ const faq: Array<{ pergunta: string; resposta: string }> = LOJA.b2b && !LOJA.pre
   : [
       {
         pergunta: "Os produtos são originais?",
-        resposta: `Sim. A ${LOJA.nome} trabalha como distribuidora autorizada das marcas do catálogo: todo produto vem direto do fabricante, com nota fiscal.`,
+        resposta: `Sim. A ${LOJA.nome} é uma marca da ${NEGOCIO.nomeLegal}: todo produto vem da distribuidora, com nota fiscal.`,
       },
       {
         pergunta: "Qual o prazo de envio?",
         resposta:
-          "Pedidos com pagamento aprovado até 15h (dias úteis) são despachados no mesmo dia. Após o envio, você recebe o código de rastreio por e-mail e WhatsApp.",
+          "O prazo e o valor do frete para o seu CEP aparecem no fechamento da compra, antes do pagamento. Quando o pedido sai, você recebe o código de rastreio por e-mail.",
       },
       {
         pergunta: "Posso trocar ou devolver um produto?",
@@ -88,11 +88,11 @@ const faq: Array<{ pergunta: string; resposta: string }> = LOJA.b2b && !LOJA.pre
       {
         pergunta: "Quais formas de pagamento vocês aceitam?",
         resposta:
-          "Pix (com 5% de desconto), cartão de crédito em até 6x sem juros e boleto à vista. O pedido mínimo é de R$ 99.",
+          "As formas de pagamento aparecem no fechamento da compra, antes de você confirmar o pedido.",
       },
       {
         pergunta: "Como acompanho meu pedido?",
-        resposta: `Pelo link de rastreio enviado por e-mail e WhatsApp, ou na área Minha conta. Qualquer dúvida, nossa equipe responde em horário comercial (${NEGOCIO.horario}).`,
+        resposta: `Pelo código de rastreio enviado por e-mail, ou na área Minha conta. Qualquer dúvida, a equipe responde em horário comercial (${NEGOCIO.horario}).`,
       },
     ];
 

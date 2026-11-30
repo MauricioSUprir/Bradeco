@@ -14,13 +14,17 @@ export interface Cupom {
   ativo: boolean;
 }
 
-/** cupom que todo visitante já tem — também anunciado na faixa do topo */
+/**
+ * Cupom que todo visitante já tem. Na Cherry Beauty está DESLIGADO
+ * (ativo: false): o BEMVINDA10 era da BeautyNow. Quando a loja criar o dela,
+ * é só trocar o código e ligar.
+ */
 export const CUPOM_BOAS_VINDAS: Cupom = {
   codigo: "BEMVINDA10",
   tipo: "percentual",
   valor: 10,
   minimoCentavos: 9900,
-  ativo: true,
+  ativo: false,
 };
 
 export function normalizarCodigo(codigo: string): string {
@@ -62,7 +66,9 @@ export async function buscarCupom(codigo: string): Promise<{ ok: boolean; cupom?
   const { buscarCupomServidor } = await import("./servidor");
   const resposta = await buscarCupomServidor(normalizado);
   if (resposta && resposta !== "inexistente") return { ok: true, cupom: resposta };
-  if (resposta === null && normalizado === CUPOM_BOAS_VINDAS.codigo) return { ok: true, cupom: CUPOM_BOAS_VINDAS };
+  if (resposta === null && CUPOM_BOAS_VINDAS.ativo && normalizado === CUPOM_BOAS_VINDAS.codigo) {
+    return { ok: true, cupom: CUPOM_BOAS_VINDAS };
+  }
   if (resposta === null) {
     return { ok: false, erro: "Não consegui conferir o cupom agora. Aguarde uns segundos e tente de novo." };
   }

@@ -13,7 +13,8 @@ export const TEM_DESCONTO_PIX = DESCONTO_PIX_PCT > 0;
 export const PARCELA_MINIMA_CENTAVOS = 3000; // R$ 30,00
 // pedido mínimo desligado a pedido do Mauricio (20/08) — qualquer valor finaliza
 export const PEDIDO_MINIMO_CENTAVOS = 0;
-export const FAIXA_BRINDE_CENTAVOS = 25000; // R$ 250,00
+// faixa de brinde: 0 = desligada (o brinde acima de R$ 250 era da BeautyNow)
+export const FAIXA_BRINDE_CENTAVOS = 0;
 
 export function formatarPreco(centavos: number): string {
   return (centavos / 100).toLocaleString("pt-BR", {

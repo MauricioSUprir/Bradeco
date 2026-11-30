@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useCarrinho } from "@/lib/carrinho/contexto";
-import { PEDIDO_MINIMO_CENTAVOS, TEM_DESCONTO_PIX, formatarPreco, precoPix } from "@/lib/preco";
+import { FAIXA_BRINDE_CENTAVOS, PEDIDO_MINIMO_CENTAVOS, TEM_DESCONTO_PIX, formatarPreco, precoPix } from "@/lib/preco";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
 import { BarraFreteGratis } from "./BarraFreteGratis";
 import { CheckAnimado } from "@/components/efeitos/Vidro";
@@ -109,9 +109,12 @@ export function DrawerCarrinho() {
           </div>
         ) : (
           <>
-            <div className="border-b border-linha px-4 py-3">
-              <BarraFreteGratis subtotalCentavos={carrinho.subtotalCentavos} />
-            </div>
+            {/* barra da faixa de brinde: só aparece se a loja tiver brinde */}
+            {FAIXA_BRINDE_CENTAVOS > 0 && (
+              <div className="border-b border-linha px-4 py-3">
+                <BarraFreteGratis subtotalCentavos={carrinho.subtotalCentavos} />
+              </div>
+            )}
 
             <ul className="grow overflow-y-auto px-4 py-2">
               {carrinho.itens.map((item) => (
