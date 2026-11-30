@@ -11,6 +11,9 @@
 export const MARKUP_VAREJO = 2.0;
 export const POLITICA_PRECO = "custo-x2";
 
+/** provador (tester) não é vendido: "Prov", "Provador" ou "Tester" no nome, em qualquer posição */
+export const ehProvador = (titulo) => /\b(prov|provador|tester)\b/i.test(String(titulo));
+
 /** custo em centavos → preço de venda em centavos (null = sem custo válido) */
 export function precoVarejo(custoCentavos) {
   if (!Number.isFinite(custoCentavos) || custoCentavos <= 0) return null;
@@ -30,7 +33,7 @@ export function reaisParaCentavos(reais) {
  */
 export function aplicarPrecoVarejo(catalogo, custos) {
   const semCusto = [];
-  const produtos = catalogo.produtos.map((p) => ({
+  const produtos = catalogo.produtos.filter((p) => !ehProvador(p.titulo)).map((p) => ({
     ...p,
     variantes: p.variantes.map((v) => {
       const preco = precoVarejo(custos.get(String(v.sku)));

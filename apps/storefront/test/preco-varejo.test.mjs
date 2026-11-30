@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   MARKUP_VAREJO,
   aplicarPrecoVarejo,
+  ehProvador,
   precoVarejo,
   reaisParaCentavos,
   removerPrecos,
@@ -55,4 +56,14 @@ test("sem custo nenhum, o catálogo fica sem preço", () => {
   const novo = removerPrecos(catalogo);
   assert.equal(novo.politicaPreco, "aguardando-custo");
   assert.ok(novo.produtos[0].variantes.every((v) => v.precoPor === 0 && v.precoDe === null));
+});
+
+test("provador (tester) sai do catálogo de varejo", () => {
+  assert.equal(ehProvador("Oceane Prov Glossy Me - Brilho Labial"), true);
+  assert.equal(ehProvador("Provador Base Líquida"), true);
+  assert.equal(ehProvador("Tester Perfume 100ml"), true);
+  assert.equal(ehProvador("Provence Creme de Mãos"), false);
+  const comProvador = { produtos: [...catalogo.produtos, { slug: "p", titulo: "Oceane Prov Gloss", variantes: [{ sku: "X-1", precoDe: null, precoPor: 1, estoque: 3 }] }] };
+  const { catalogo: novo } = aplicarPrecoVarejo(comProvador, new Map([["X-1", 500]]));
+  assert.equal(novo.produtos.some((p) => p.slug === "p"), false);
 });
