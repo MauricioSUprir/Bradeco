@@ -186,7 +186,10 @@ export default async function PaginaProduto({
                     <th scope="row" className="w-2/5 py-2 pr-4 text-left font-medium text-tinta">
                       {chave}
                     </th>
-                    <td className="py-2 text-grafite">{valor}</td>
+                    {/* código (SKU, EAN, NCM) na fonte técnica do manual da marca */}
+                    <td className={`py-2 text-grafite ${/^(sku|ean|gtin|ncm|c[oó]digo)/i.test(chave) ? "dado-tecnico" : ""}`}>
+                      {valor}
+                    </td>
                   </tr>
                 ))}
               </tbody>

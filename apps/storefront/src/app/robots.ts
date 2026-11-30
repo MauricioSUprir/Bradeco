@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
 import { NEGOCIO } from "@/lib/negocio";
+import { MOSTRAR_SELETOR } from "@/lib/visual";
 
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
+  // build de comparação dos visuais: nada entra na busca
+  if (MOSTRAR_SELETOR) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {
       userAgent: "*",

@@ -32,8 +32,8 @@
   /* fundo do campo de busca (design system: #F2F2F2) */
   --color-campo: #F2F2F2;
   --color-estrela: #FF9700;
-  --font-titulo: var(--font-jost), system-ui, sans-serif;
-  --font-texto: var(--font-jost), system-ui, sans-serif;
+  --font-titulo: var(--font-barlow), Arial, sans-serif;
+  --font-texto: var(--font-barlow), Arial, sans-serif;
   /* raios do doc: selo/botão 4, card/busca/banner 8, pílula 40 */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -43,238 +43,166 @@
   --shadow-drawer: 0 0 0 1px rgba(33, 33, 33, 0.06), -8px 0 32px rgba(33, 33, 33, 0.12);
 }
 
-/* gradiente de marca — só em faixa do topo, hero e selos especiais.
-   Os dois tons de cada loja passam em contraste como texto sobre branco. */
+/*
+ * Identidade BRADECO (manual da marca em docs/identidade):
+ * preto #000000, laranja #FF761C, branco e off-white #F3F3F1.
+ * Fontes: Unbounded Medium (títulos), Barlow (texto e botões) e
+ * IBM Plex Mono Medium (dado técnico: SKU, ml, unidades por caixa).
+ *
+ * Contraste: o laranja da marca marca 2,7 contra o branco, então ele nunca é
+ * texto em fundo claro nem fundo de texto branco. Ficou assim:
+ * - botão laranja vivo com texto PRETO (7,9 de contraste);
+ * - texto, borda e link em fundo claro num laranja mais fundo (#B4540A, 5,0);
+ * - no preto do topo e do rodapé o laranja vivo volta a ser texto (7,9).
+ *
+ * As utilities do Tailwind 4 compilam para var(--color-*): basta redefinir as
+ * variáveis aqui. Os nomes (roxo, violeta) vêm do modelo da BeautyNow e
+ * querem dizer "cor principal" e "cor de link".
+ */
 :root {
-  --gradiente-marca: linear-gradient(90deg, #2F5BEA, #6B2BD9);
-}
-html[data-loja="be2beauty"] {
-  --gradiente-marca: linear-gradient(90deg, #1f6fd1, #13315c);
-}
-html[data-loja="pulse"] {
-  --gradiente-marca: linear-gradient(90deg, #a15a34, #7a3a1b);
-}
-html[data-loja="bradeco"] {
   --gradiente-marca: linear-gradient(90deg, #b4540a, #8f4205);
-}
-/* a Jost é da BeautyNow e da Be2Beauty (mesma identidade, cores próprias);
-   Pulse e Bradeco seguem com o texto em Inter */
-html[data-loja="pulse"],
-html[data-loja="bradeco"] {
-  --fonte-texto: var(--font-inter), -apple-system, sans-serif;
-  --font-texto: var(--font-inter), -apple-system, sans-serif;
-}
+  --laranja-marca: #ff761c;
+  --laranja-marca-escuro: #e8650f;
+  --cor-assinatura: #ff761c;
 
-/*
- * Pele Be2Beauty (venda profissional) — a mesma identidade da BeautyNow
- * (design system: Jost, raios, faixa em gradiente, card), com as cores da
- * marca: azul profissional nos botões e no preço, azul-marinho da logo nos
- * detalhes escuros e um azul mais vivo de apoio nos links. Mesmos papéis da
- * BeautyNow (roxo → azul, roxo escuro → marinho, azul de apoio → azul vivo).
- * As utilities do Tailwind 4 compilam para var(--color-*), então basta
- * redefinir as variáveis quando o layout marca html[data-loja="be2beauty"].
- */
-html[data-loja="be2beauty"] {
-  --color-roxo: #1f5fa8;
-  --color-roxo-escuro: #13315c;
-  --color-roxo-claro: #eaf1fa;
-  --color-violeta: #1f6fd1;
-  --color-violeta-claro: #e8f0fb;
-  --color-oferta: #13315c;
-  --bn-roxo: #1f5fa8;
-  --bn-roxo-escuro: #13315c;
-  --bn-roxo-claro: #eaf1fa;
-  --bn-violeta: #1f6fd1;
-  --bn-violeta-claro: #e8f0fb;
-  --bn-oferta: #13315c;
-}
-
-/*
- * Pele PULSE (varejo, 3ª loja) — beleza + bem-estar + performance, loja de
- * academia. Identidade oficial (Instagram @pulse.beautystore): quase-preto
- * marrom, TERRACOTA queimado e creme; tipografia minimalista em caixa alta
- * com espaçamento largo ("P U L S E"). Muda também a FORMA: cantos retos
- * e editoriais no lugar das pílulas.
- */
-html[data-loja="pulse"] {
-  --color-roxo: #a34e24;
-  --color-roxo-escuro: #7a3a1b;
-  --color-roxo-claro: #f8efe8;
-  --color-violeta: #a15a34;
-  --color-violeta-claro: #f5e6da;
-  --color-oferta: #1c1714;
-  --color-tinta: #1c1714;
-  --color-superficie: #faf6f1;
-  --color-linha: #eadfd4;
-  --bn-roxo: #a34e24;
-  --bn-roxo-escuro: #7a3a1b;
-  --bn-roxo-claro: #f8efe8;
-  --bn-violeta: #a15a34;
-  --bn-violeta-claro: #f5e6da;
-  --bn-oferta: #1c1714;
-  --bn-tinta: #1c1714;
-  --bn-superficie: #faf6f1;
-  --bn-linha: #eadfd4;
-  --fonte-titulo: var(--font-archivo), Arial, sans-serif;
-  --font-titulo: var(--font-archivo), Arial, sans-serif;
-}
-
-/* formas: as pílulas e cartões arredondados viram retângulos editoriais */
-html[data-loja="pulse"] .rounded-\[40px\] { border-radius: 4px; }
-html[data-loja="pulse"] .rounded-\[8px\] { border-radius: 4px; }
-html[data-loja="pulse"] .rounded-\[4px\] { border-radius: 2px; }
-
-/* tipografia display: caixa alta com respiro largo, como no logo da marca */
-html[data-loja="pulse"] .font-titulo {
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-weight: 600;
-}
-
-/* PULSE: header e rodapé quase-pretos como o círculo do logo, com detalhes
-   dourados — as variáveis são remapeadas só dentro deles, então todos os
-   textos, ícones e fundos internos se adaptam sozinhos */
-html[data-loja="pulse"] header,
-html[data-loja="pulse"] footer {
-  background: #1c1714;
-  border-color: #3b2f25;
-  --color-tinta: #f3ede6;
-  --bn-tinta: #f3ede6;
-  --color-grafite: #dbcdbe;
-  --bn-grafite: #dbcdbe;
-  --color-cinza: #a8988a;
-  --bn-cinza: #a8988a;
-  --color-superficie: #2a211a;
-  --bn-superficie: #2a211a;
-  --color-linha: #3b2f25;
-  --bn-linha: #3b2f25;
-  /* nas áreas escuras o acento vira dourado (o terracota fica pras áreas claras) */
-  --color-roxo: #d99a4e;
-  --bn-roxo: #d99a4e;
-  --color-roxo-escuro: #c98a3e;
-  --bn-roxo-escuro: #c98a3e;
-  --color-violeta: #d99a4e;
-  --bn-violeta: #d99a4e;
-  --color-campo: #2a211a;
-}
-
-/* painéis brancos dentro do header (megamenu, sugestões de busca) escurecem junto */
-html[data-loja="pulse"] header .bg-white {
-  background: #241c16;
-}
-
-/* contador da sacola: bolinha dourada pede texto escuro */
-html[data-loja="pulse"] header .bg-roxo.text-white {
-  color: #1c1714;
-}
-
-/* assinatura da marca nas seções: risquinho terracota → dourado sob os títulos */
-html[data-loja="pulse"] main h2.font-titulo::after {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 3px;
-  margin-top: 10px;
-  background: linear-gradient(90deg, #a34e24, #d99a4e);
-}
-
-/* em bloco centralizado (newsletter), a assinatura acompanha o título */
-html[data-loja="pulse"] main .text-center h2.font-titulo::after {
-  margin-inline: auto;
-}
-
-/*
- * Pele BRADECO (distribuidora B2B, 4ª loja) — identidade oficial
- * (@bradecodistribuidora): PRETO absoluto, LARANJA industrial e branco.
- * A tipografia do logo é larga, geométrica e "técnica", com cortes retos:
- * aqui ela vira a fonte dos títulos E dos preços (Saira), sempre em caixa
- * alta espaçada. As formas perdem o arredondado — quinas vivas de catálogo
- * industrial — e o acento vira uma barra inclinada, eco do "Λ" do logo.
- */
-html[data-loja="bradeco"] {
-  /* nas áreas claras o laranja da marca precisa ser mais fundo: o vivo
-     (#ed7b2f) marcava 2,8 de contraste como texto e como fundo de botão.
-     O vivo segue no topo e no rodapé pretos, onde marca 7,0. */
   --color-roxo: #b4540a;
   --color-roxo-escuro: #8f4205;
   --color-roxo-claro: #fff1e6;
   --color-violeta: #a8500a;
   --color-violeta-claro: #ffe7d4;
   --color-oferta: #8f4205;
-  --color-tinta: #101012;
-  --color-grafite: #4a4d55;
-  --color-cinza: #696d76;
-  --color-superficie: #f5f5f7;
-  --color-linha: #e2e2e6;
+  --color-tinta: #000000;
+  --color-grafite: #45474d;
+  --color-cinza: #6a6c72;
+  --color-superficie: #f3f3f1;
+  --color-linha: #e3e3df;
+  --color-campo: #f3f3f1;
   --bn-roxo: #b4540a;
   --bn-roxo-escuro: #8f4205;
   --bn-roxo-claro: #fff1e6;
   --bn-violeta: #a8500a;
   --bn-violeta-claro: #ffe7d4;
   --bn-oferta: #8f4205;
-  --bn-tinta: #101012;
-  --bn-grafite: #4a4d55;
-  --bn-cinza: #696d76;
-  --bn-superficie: #f5f5f7;
-  --bn-linha: #e2e2e6;
-  --fonte-titulo: var(--font-saira), Arial, sans-serif;
-  --font-titulo: var(--font-saira), Arial, sans-serif;
+  --bn-tinta: #000000;
+  --bn-grafite: #45474d;
+  --bn-cinza: #6a6c72;
+  --bn-superficie: #f3f3f1;
+  --bn-linha: #e3e3df;
+
+  --fonte-texto: var(--font-barlow), Arial, sans-serif;
+  --font-texto: var(--font-barlow), Arial, sans-serif;
+  --fonte-titulo: var(--font-barlow), Arial, sans-serif;
+  --font-titulo: var(--font-barlow), Arial, sans-serif;
+  --fonte-numero: var(--font-barlow), Arial, sans-serif;
+  --fonte-tecnica: var(--font-plexmono), ui-monospace, monospace;
 }
 
-/* formas: quinas vivas, sem pílula — catálogo técnico */
-html[data-loja="bradeco"] .rounded-\[40px\] { border-radius: 2px; }
-html[data-loja="bradeco"] .rounded-\[8px\] { border-radius: 3px; }
-html[data-loja="bradeco"] .rounded-\[4px\] { border-radius: 2px; }
-
-/* títulos na tipografia do logo: larga, caixa alta, muito espaçada */
-html[data-loja="bradeco"] .font-titulo {
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  font-weight: 600;
+/* botão na cor da marca: laranja vivo com texto preto (vale nas 3 versões) */
+.bg-roxo {
+  background-color: var(--laranja-marca);
+  color: #000;
+}
+@media (hover: hover) {
+  .hover\:bg-roxo-escuro:hover,
+  .bg-roxo.hover\:bg-roxo-escuro:hover {
+    background-color: var(--laranja-marca-escuro);
+    color: #000;
+  }
+}
+/* botão desligado volta ao cinza (a regra acima venceria o disabled:) */
+.disabled\:bg-cinza:disabled {
+  background-color: var(--color-cinza);
+  color: #fff;
+}
+/* ícone ou texto branco dentro do botão laranja acompanha o preto */
+.bg-roxo .text-white,
+.bg-roxo svg {
+  color: #000;
 }
 
-/* preços também na fonte do logo — número técnico, largura fixa */
-html[data-loja="bradeco"] .num {
-  font-family: var(--fonte-titulo);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+/* dado técnico (SKU, volume, unidades por caixa), como no catálogo impresso */
+.dado-tecnico {
+  font-family: var(--fonte-tecnica);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* header e rodapé pretos como o logo, com acentos laranja */
-html[data-loja="bradeco"] header,
-html[data-loja="bradeco"] footer {
-  background: #0b0b0d;
-  border-color: #26262b;
+/* ---------------------------------------------------------------------------
+ * V1 — o modelo da BeautyNow (topo branco, pílulas, cards de 8px) só com as
+ * cores e a fonte de texto da Bradeco. Nada a sobrescrever além das cores.
+ * ------------------------------------------------------------------------ */
+
+/* ---------------------------------------------------------------------------
+ * V2 (e V3 até o JSON chegar) — identidade própria, como as aplicações do
+ * manual: topo e rodapé pretos, títulos em Unbounded, superfícies off-white,
+ * faixa diagonal laranja.
+ * ------------------------------------------------------------------------ */
+html[data-visual="2"],
+html[data-visual="3"] {
+  --fonte-titulo: var(--font-unbounded), Arial, sans-serif;
+  --font-titulo: var(--font-unbounded), Arial, sans-serif;
+}
+
+html[data-visual="2"] .font-titulo,
+html[data-visual="3"] .font-titulo {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* topo e rodapé pretos, com o laranja vivo nos acentos */
+html[data-visual="2"] header,
+html[data-visual="2"] footer,
+html[data-visual="3"] header,
+html[data-visual="3"] footer,
+.area-escura {
+  background: #000;
+  border-color: #262626;
   --color-tinta: #ffffff;
   --bn-tinta: #ffffff;
-  --color-grafite: #cfd1d6;
-  --bn-grafite: #cfd1d6;
-  --color-cinza: #91949c;
-  --bn-cinza: #91949c;
-  --color-superficie: #1b1b1f;
-  --bn-superficie: #1b1b1f;
-  --color-linha: #26262b;
-  --bn-linha: #26262b;
-  --color-campo: #1b1b1f;
+  --color-grafite: #d4d4d2;
+  --bn-grafite: #d4d4d2;
+  --color-cinza: #a3a3a0;
+  --bn-cinza: #a3a3a0;
+  --color-superficie: #141414;
+  --bn-superficie: #141414;
+  --color-linha: #262626;
+  --bn-linha: #262626;
+  --color-campo: #1a1a1a;
+  --color-roxo: #ff761c;
+  --bn-roxo: #ff761c;
+  --color-roxo-escuro: #ff8a3d;
+  --bn-roxo-escuro: #ff8a3d;
+  --color-roxo-claro: #2b1a0d;
+  --bn-roxo-claro: #2b1a0d;
+  --color-violeta: #ff8a3d;
+  --bn-violeta: #ff8a3d;
+  --color-violeta-claro: #2b1a0d;
+  --bn-violeta-claro: #2b1a0d;
 }
 
-html[data-loja="bradeco"] header .bg-white {
-  background: #15151a;
+/* faixa do topo em laranja com texto preto; barra de atalhos no preto */
+html[data-visual="2"] .faixa-vantagens,
+html[data-visual="3"] .faixa-vantagens {
+  background: var(--laranja-marca);
+  border-color: var(--laranja-marca);
+}
+html[data-visual="2"] .faixa-vantagens .texto-gradiente,
+html[data-visual="3"] .faixa-vantagens .texto-gradiente {
+  background-image: none;
+  color: #000;
+}
+html[data-visual="2"] .barra-atalhos,
+html[data-visual="3"] .barra-atalhos {
+  background: #0d0d0d;
+  border-color: #262626;
+  --color-grafite: #d4d4d2;
+  --color-roxo: #ff8a3d;
 }
 
-/* assinatura "Λ": barra laranja inclinada sob os títulos de seção */
-html[data-loja="bradeco"] main h2.font-titulo::after {
-  content: "";
-  display: block;
-  width: 52px;
-  height: 4px;
-  margin-top: 10px;
-  background: #ed7b2f;
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-}
-
-html[data-loja="bradeco"] main .text-center h2.font-titulo::after {
-  margin-inline: auto;
+html[data-visual="2"] header .bg-white,
+html[data-visual="3"] header .bg-white {
+  background: #141414;
 }
 
 html {
@@ -751,4 +679,41 @@ body {
   outline: 2px solid var(--color-violeta);
   outline-offset: 5px;
   border-radius: 14px;
+}
+
+/* capa da V2: a prateleira fica num fundo off-white recortado em diagonal,
+   com a faixa laranja da identidade na borda (como a aplicação web do manual).
+   O fundo sai do bloco da prateleira e vaza até a borda da capa, que corta. */
+.capa-prateleira {
+  position: relative;
+  isolation: isolate;
+}
+.capa-prateleira::before,
+.capa-prateleira::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* celular: a prateleira vem embaixo do texto, de ponta a ponta */
+  inset: -32px -16px -40px -16px;
+}
+.capa-prateleira::before {
+  background: var(--laranja-marca);
+  clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%);
+}
+.capa-prateleira::after {
+  background: #f3f3f1;
+  clip-path: polygon(0 calc(10% + 10px), 100% 10px, 100% 100%, 0 100%);
+}
+@media (min-width: 768px) {
+  .capa-prateleira::before,
+  .capa-prateleira::after {
+    /* desktop: do topo ao pé da capa e até a borda direita da tela */
+    inset: -56px -50vw -56px -24px;
+  }
+  .capa-prateleira::before {
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .capa-prateleira::after {
+    clip-path: polygon(calc(12% + 16px) 0, 100% 0, 100% 100%, 16px 100%);
+  }
 }

@@ -6,6 +6,7 @@
  * ainda não tem fica `undefined` — a interface esconde o bloco em vez de
  * mostrar dado inventado (endereço errado no mapa é pior que mapa nenhum).
  */
+import { SITE_URL } from "./endereco";
 import { LOJA_ID, type LojaId } from "@/lib/loja";
 
 export interface Endereco {
@@ -95,7 +96,8 @@ const NEGOCIOS: Record<LojaId, Negocio> = {
     horario: "Segunda a sexta, das 9h às 18h (sábado fechado)",
     promessaResposta: "Respondemos em até 1 dia útil.",
     instagram: "https://www.instagram.com/bradecodistribuidora/",
-    site: "https://www.beautynowstore.com.br/bradeco",
+    // endereço público (NEXT_PUBLIC_SITE_URL no build; domínio próprio a definir)
+    site: SITE_URL,
   },
 };
 

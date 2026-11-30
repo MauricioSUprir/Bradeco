@@ -17,7 +17,9 @@ import { enviarAoGoogle } from "./google";
 import { enviarAMeta } from "./meta";
 import { contar } from "./contador";
 
-const CHAVE_PUBLICA = process.env.NEXT_PUBLIC_POSTHOG_KEY || "phc_sJDNUHqQA7kAuV386UDMUUytRvphyY354WhRuMxATF9d";
+// sem chave padrão: a que vinha aqui era do projeto da BeautyNow, que agora é
+// da agência. A Bradeco liga o PostHog quando tiver o projeto próprio.
+const CHAVE_PUBLICA = process.env.NEXT_PUBLIC_POSTHOG_KEY || "";
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 
 const CHAVE_CONSENTIMENTO = "bn:cookies:v1";
@@ -58,6 +60,7 @@ const fila: [string, Record<string, unknown>][] = [];
 let quem: { email: string; nome?: string } | null = null;
 
 async function ligar(): Promise<PostHog | null> {
+  if (!CHAVE_PUBLICA) return null;
   if (ph) {
     ph.opt_in_capturing();
     return ph;

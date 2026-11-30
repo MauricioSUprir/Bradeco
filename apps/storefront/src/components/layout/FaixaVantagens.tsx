@@ -38,7 +38,7 @@ export function FaixaVantagens() {
     <div
       role="region"
       aria-label={copy.header.vantagensRotulo}
-      className="border-b border-linha bg-white"
+      className="faixa-vantagens border-b border-linha bg-white"
       onPointerEnter={() => setPausado(true)}
       onPointerLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}

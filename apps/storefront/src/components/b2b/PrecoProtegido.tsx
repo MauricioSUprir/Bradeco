@@ -63,12 +63,6 @@ export function PrecoProtegido({
           >
             {copy.b2b.paginaTitulo} →
           </Link>
-          <a
-            href={copy.b2b.semCnpjUrl}
-            className="mt-2 block text-[0.8125rem] text-grafite underline hover:text-roxo"
-          >
-            {copy.b2b.semCnpj}
-          </a>
         </>
       )}
       {status === "pendente" && (

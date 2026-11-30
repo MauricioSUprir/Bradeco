@@ -13,3 +13,4 @@ scripts/.cache/
 .env
 .env.*
 !.env.example
+dist-visuais/

@@ -32,13 +32,18 @@ Loja online **B2B da Bradeco Distribuidora**, a distribuidora do grupo. Vende pa
 - Repositório **público** (decisão da loja em 30/11/2026), com publicação no **Render**. Por isso a segurança fica toda no servidor, e nunca entra no repositório: senha, chave, token, dado de cliente, backup ou número de venda e margem.
 - Domínio: **a definir** (por enquanto, o endereço do Render).
 - Forma de pagamento e faturamento: **a definir** com a loja.
-- **Visual:** 3 versões, com um seletor para comparar:
+- **Visual:** 3 versões, com um seletor para comparar (`src/lib/visual.ts`, variável `NEXT_PUBLIC_VISUAL` no build):
   - V1: modelo da BeautyNow com as cores da Bradeco;
-  - V2: identidade própria;
-  - V3: a partir de um JSON de identidade que a loja vai enviar.
+  - V2: identidade própria, seguindo o manual da marca (`docs/identidade/`);
+  - V3: a partir de um JSON de identidade que a loja vai enviar (até lá, igual à V2).
+- **Identidade (manual da marca):** preto #000000, laranja #FF761C, branco, off-white #F3F3F1. Unbounded nos títulos, Barlow no texto e nos botões, IBM Plex Mono nos dados técnicos (classe `dado-tecnico`). Mote: "Da marca à prateleira."
+  - O laranja marca 2,7 de contraste no branco: botão laranja leva texto **preto**, e texto/borda em fundo claro usa o laranja fundo #B4540A. No preto, o laranja vivo pode ser texto.
+  - O logo é recriado em vetor (`Logo.tsx` e `SimboloBradeco.tsx`) até chegarem os arquivos oficiais.
+- **Nada da BeautyNow no ar:** sem link para a loja deles, sem as promessas comerciais deles (Pix com desconto, brinde, troca em 7 dias) e sem as chaves de rastreio deles (PostHog, GA). As da Bradeco entram por variável.
 - **Marcas da Bradeco**, pelas vendas no Hub de set–nov/2026: Hidratei, Sallve, Rituária, Kokeshi, K.Pro, Barbours, Beleza Brasileira, Bioderma, Ricca, Nouê, Arvensis, Soffie, Topway, Moroccanoil, Denavita, Kess, Giverny, Dentalclean, Batiste, Cottonbaby. **Receita e margem não entram no repositório.**
 
 ## 5. Como rodar
 
 - Site: `STATIC_EXPORT=1 npm run build` (sai em `apps/storefront/out`).
+- Comparação dos visuais: `npm run build:visuais --workspace=@bradeco/site` (V2 na raiz, V1 em `/v1`, sai em `apps/storefront/dist-visuais`, fora da busca do Google) e depois `npm run test:visuais --workspace=@bradeco/site`.
 - Servidor: `npm start --workspace=@bradeco/servidor` e testes com `npm test --workspace=@bradeco/servidor`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.

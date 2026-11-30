@@ -40,7 +40,7 @@ export function Header() {
     <FaixaVantagens />
 
     {/* barra de atalhos — só no computador; no celular os mesmos links vão no menu */}
-    <div className="hidden border-b border-linha bg-superficie lg:block">
+    <div className="barra-atalhos hidden border-b border-linha bg-superficie lg:block">
       <nav
         aria-label={atalhos.rotulo}
         className="container-bn flex h-9 items-center justify-between text-[0.8125rem] text-grafite"
@@ -117,7 +117,7 @@ export function Header() {
         </button>
 
         <Link href="/" className="shrink-0">
-          <Logo />
+          <Logo altura={36} />
         </Link>
 
         <div className="hidden grow justify-center md:flex">

@@ -2,18 +2,10 @@ import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 import { categorias, marcas, necessidades, produtos } from "@/lib/catalogo/consultas";
-import { LOJA_ID } from "@/lib/loja";
+import { SITE_URL } from "@/lib/endereco";
 
-// cada loja tem o próprio endereço (Pulse e Bradeco ainda em subpasta, até os
-// domínios próprios chegarem)
-const BASE =
-  LOJA_ID === "be2beauty"
-    ? "https://www.be2beauty.com.br"
-    : LOJA_ID === "pulse"
-      ? "https://www.beautynowstore.com.br/pulse"
-      : LOJA_ID === "bradeco"
-        ? "https://www.beautynowstore.com.br/bradeco"
-        : "https://www.beautynowstore.com.br";
+// endereço público da Bradeco (lib/endereco.ts)
+const BASE = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // no site estático (GitHub Pages) toda URL termina em "/": o sitemap usa a mesma

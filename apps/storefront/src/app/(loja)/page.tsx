@@ -24,6 +24,9 @@ import { MiniProduto } from "@/components/home/MiniProduto";
 import { TituloSecao } from "@/components/home/TituloSecao";
 import { IconeAtalho, type NomeIcone } from "@/components/home/IconesAtalho";
 import { DESTAQUE_HOME } from "@/lib/destaque-home";
+import { CapaBradeco } from "@/components/home/CapaBradeco";
+import { ExploreCatalogo, type CardCategoria } from "@/components/home/ExploreCatalogo";
+import { IDENTIDADE_PROPRIA } from "@/lib/visual";
 
 // URL canônica da home (cada loja já tem o próprio domínio no metadataBase)
 export const metadata: Metadata = { alternates: { canonical: "./" } };
@@ -133,19 +136,30 @@ export default function Home() {
     LOJA.b2b
       ? { rotulo: t.atalhos.cadastroCnpj, href: "/profissional", icone: "predio" }
       : { rotulo: t.atalhos.cupom, href: "/conta/criar", icone: "cupom" },
-    { rotulo: t.atalhos.brinde, href: linkCategoriaCampea, icone: "presente" },
-    { rotulo: t.atalhos.pix, href: "/atendimento", icone: "pix" },
+    { rotulo: t.atalhos.categorias, href: "/categorias", icone: "presente" },
+    { rotulo: t.atalhos.pedidos, href: "/conta#pedidos", icone: "cupom" },
     { rotulo: t.atalhos.marcas, href: "/marcas", icone: "selo" },
     NEGOCIO.whatsapp
       ? { rotulo: t.atalhos.whatsapp, href: linkWhatsapp(NEGOCIO.whatsapp), icone: "conversa", externo: true }
       : { rotulo: t.atalhos.atendimento, href: "/atendimento", icone: "conversa" },
   ];
 
+  // ---- capa: a prateleira mistura as categorias do "Explore o catálogo"
+  const cardsExplore: CardCategoria[] = t.capa.categorias
+    .map((c) => {
+      const lista = produtosPorCategoria(c.slug as CategoriaSlug).filter(vitrinavel);
+      return { ...c, total: lista.length, fotos: variados(lista, 3) };
+    })
+    .filter((c) => c.total > 0);
+  const fotosCapa = [0, 1].flatMap((i) => cardsExplore.map((c) => c.fotos[i]).filter((p): p is Produto => Boolean(p)));
+  const fotosCapaCompletas = fotosCapa.length >= 6 ? fotosCapa : variados(produtos, 6);
+
   return (
     <>
-      {/* H1 da home para buscadores e leitores de tela (o hero é imagem) */}
-      <h1 className="sr-only">{copy.home.h1PorLoja[LOJA.id] ?? LOJA.nome}</h1>
-      {/* 1. Hero: banners do lojista (troca a cada 20s) */}
+      {/* 1. Capa com o mote da marca (o H1 da home está nela) */}
+      <CapaBradeco produtos={fotosCapaCompletas} variante={IDENTIDADE_PROPRIA ? "escura" : "clara"} />
+      {IDENTIDADE_PROPRIA && <ExploreCatalogo cards={cardsExplore} />}
+      {/* banners do lojista (troca a cada 20s), quando houver */}
       <CarrosselBanners />
 
       {/* 1b. Vitrine de campanha (live de uma marca), quando ligada */}
@@ -429,9 +443,9 @@ export default function Home() {
             {(
               [
                 [t.seloOriginal, t.seloOriginalTexto, "selo"],
-                [t.seloEnvio, t.seloEnvioTexto, "estrela"],
-                [t.seloTroca, t.seloTrocaTexto, "presente"],
-                [t.seloPix, t.seloPixTexto, "pix"],
+                [t.seloEnvio, t.seloEnvioTexto, "conversa"],
+                [t.seloTroca, t.seloTrocaTexto, "predio"],
+                [t.seloPix, t.seloPixTexto, "estrela"],
               ] as const
             ).map(([titulo, texto, icone]) => (
               <li key={titulo} className="flex flex-col items-center gap-2 rounded-[8px] border border-linha bg-white p-4 text-center">

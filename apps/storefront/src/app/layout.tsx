@@ -5,6 +5,9 @@ import { CarrinhoProvider } from "@/lib/carrinho/contexto";
 import { ContaProvider } from "@/lib/conta/contexto";
 import { FavoritosProvider } from "@/lib/favoritos/contexto";
 import { LOJA, LOJA_ID } from "@/lib/loja";
+import { MOSTRAR_SELETOR, VISUAL } from "@/lib/visual";
+import { SITE_URL } from "@/lib/endereco";
+import { SeletorVisual } from "@/components/layout/SeletorVisual";
 import { Analytics } from "@/components/layout/Analytics";
 import { GOOGLE_IDS } from "@/lib/google";
 import { Celebracao } from "@/components/efeitos/Vidro";
@@ -13,59 +16,31 @@ import { Rastreio } from "@/components/rastreio/Rastreio";
 import { SincronizaEstoque } from "@/components/layout/SincronizaEstoque";
 import "./globals.css";
 
-// As fontes ficam DENTRO do projeto (pasta fontes/, licença OFL): o build não
-// depende mais do Google Fonts, que às vezes devolve resposta quebrada para o
-// robô de sincronização e derrubava a publicação diária. São os mesmos
-// arquivos (subconjunto latin) que o next/font/google baixava.
+// Fontes do manual da marca Bradeco (docs/identidade/manual-da-marca.webp),
+// dentro do projeto (pasta fontes/, licença OFL): o build não depende do
+// Google Fonts. Unbounded nos títulos, Barlow no texto e nos botões, IBM Plex
+// Mono nos dados técnicos (SKU, volume, quantidade por caixa). O logo usa a
+// Unbounded 600, a mais próxima do wordmark, até chegar o arquivo oficial.
+const unbounded = localFont({
+  src: [{ path: "./fontes/unbounded-latin.woff2", weight: "500 700", style: "normal" }],
+  variable: "--font-unbounded",
+  display: "swap",
+});
 
-// fonte do design system (BeautyNow e Be2Beauty): 400 corpo, 500 nav/botão,
-// 700 marca e preço, 900 display. Pulse e Bradeco usam a própria.
-// os pesos ficam separados (e não "400 900") como o Google entregava: assim o
-// semibold (600) continua saindo como 700, igual ao que está no ar
-const jost = localFont({
+const barlow = localFont({
   src: [
-    { path: "./fontes/jost-latin.woff2", weight: "400", style: "normal" },
-    { path: "./fontes/jost-latin.woff2", weight: "500", style: "normal" },
-    { path: "./fontes/jost-latin.woff2", weight: "700", style: "normal" },
-    { path: "./fontes/jost-latin.woff2", weight: "900", style: "normal" },
+    { path: "./fontes/barlow-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "./fontes/barlow-500-latin.woff2", weight: "500", style: "normal" },
+    { path: "./fontes/barlow-600-latin.woff2", weight: "600", style: "normal" },
   ],
-  variable: "--font-jost",
-  display: "swap",
-  // pré-carregada: é a fonte da loja principal (o next/font só aceita valor
-  // literal aqui, então não dá para ligar só na BeautyNow)
-});
-
-const inter = localFont({
-  src: [{ path: "./fontes/inter-latin.woff2", weight: "100 900", style: "normal" }],
-  variable: "--font-inter",
+  variable: "--font-barlow",
   display: "swap",
 });
 
-// fonte display da PULSE (geométrica, minimalista) — as outras lojas não a usam
-const archivo = localFont({
-  src: [{ path: "./fontes/archivo-latin.woff2", weight: "500 700", style: "normal" }],
-  variable: "--font-archivo",
+const plexMono = localFont({
+  src: [{ path: "./fontes/plexmono-500-latin.woff2", weight: "500", style: "normal" }],
+  variable: "--font-plexmono",
   display: "swap",
-  // só a loja dona dessa fonte a usa: sem preload nas outras
-  preload: false,
-});
-
-// fonte display da BRADECO — larga, geométrica e técnica, como o logo da
-// distribuidora; serve também para os preços
-const saira = localFont({
-  src: [{ path: "./fontes/saira-latin.woff2", weight: "500 700", style: "normal" }],
-  variable: "--font-saira",
-  display: "swap",
-  // só a loja dona dessa fonte a usa: sem preload nas outras
-  preload: false,
-});
-
-// fonte do logo da BRADECO: larga e quadrada, como o wordmark da marca
-const michroma = localFont({
-  src: [{ path: "./fontes/michroma-latin.woff2", weight: "400", style: "normal" }],
-  variable: "--font-michroma",
-  display: "swap",
-  // só a loja dona dessa fonte a usa: sem preload nas outras
   preload: false,
 });
 
@@ -106,11 +81,14 @@ const dominioLoja =
     : LOJA_ID === "pulse"
       ? "https://www.beautynowstore.com.br/pulse/"
       : LOJA_ID === "bradeco"
-        ? "https://www.beautynowstore.com.br/bradeco/"
+        ? `${SITE_URL}/`
         : "https://www.beautynowstore.com.br/";
 
 export const metadata: Metadata = {
   metadataBase: new URL(dominioLoja),
+  // o build de comparação (3 versões do visual) não entra no Google: seriam
+  // cópias da mesma loja em endereços diferentes
+  ...(MOSTRAR_SELETOR ? { robots: { index: false, follow: false } } : {}),
   // Google Search Console: código de verificação por loja (meta google-site-verification)
   ...(GOOGLE_IDS.searchConsole ? { verification: { google: GOOGLE_IDS.searchConsole } } : {}),
   title: {
@@ -208,7 +186,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="pt-BR"
       data-loja={LOJA_ID}
-      className={`${jost.variable} ${inter.variable} ${archivo.variable} ${saira.variable} ${michroma.variable}`}
+      data-visual={VISUAL}
+      className={`${unbounded.variable} ${barlow.variable} ${plexMono.variable}`}
     >
       <body>
         {HOSTS_EXTERNOS.map((host) => (
@@ -229,6 +208,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* cartão "vidro" de sucesso (código confirmado, pagamento aprovado) */}
         <Celebracao />
         <AvisoCookies />
+        <SeletorVisual />
       </body>
     </html>
   );
