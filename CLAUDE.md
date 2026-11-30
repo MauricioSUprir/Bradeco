@@ -14,7 +14,7 @@ Loja online **B2B da Bradeco Distribuidora**, a distribuidora do grupo. Vende pa
 | Pasta | O que é |
 |---|---|
 | `apps/storefront` | site em Next.js 15, exportado como estático (`STATIC_EXPORT=1 npm run build`) |
-| `apps/servidor` | servidor próprio da Bradeco (fase 2; ainda não existe) |
+| `apps/servidor` | servidor próprio da Bradeco (Node 22 + Express, em construção, com testes em `node:test`) |
 
 ## 3. Regras de trabalho
 
@@ -37,3 +37,8 @@ Loja online **B2B da Bradeco Distribuidora**, a distribuidora do grupo. Vende pa
   - V2: identidade própria;
   - V3: a partir de um JSON de identidade que a loja vai enviar.
 - **Marcas da Bradeco**, pelas vendas no Hub de set–nov/2026: Hidratei, Sallve, Rituária, Kokeshi, K.Pro, Barbours, Beleza Brasileira, Bioderma, Ricca, Nouê, Arvensis, Soffie, Topway, Moroccanoil, Denavita, Kess, Giverny, Dentalclean, Batiste, Cottonbaby. **Receita e margem não entram no repositório.**
+
+## 5. Como rodar
+
+- Site: `STATIC_EXPORT=1 npm run build` (sai em `apps/storefront/out`).
+- Servidor: `npm start --workspace=@bradeco/servidor` e testes com `npm test --workspace=@bradeco/servidor`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.
