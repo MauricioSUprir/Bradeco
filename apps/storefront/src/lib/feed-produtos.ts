@@ -6,6 +6,7 @@ import { obterCategoria, obterMarca, produtos } from "@/lib/catalogo/consultas";
 import { LOJA } from "@/lib/loja";
 import { SITE_URL } from "@/lib/endereco";
 import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
+import { VENDAS_ABERTAS } from "@/lib/vendas";
 import { parcelamento } from "@/lib/preco";
 
 // endereço público da loja (lib/endereco.ts)
@@ -36,8 +37,9 @@ const gtinValido = (v: unknown) => typeof v === "string" && /^(\d{8}|\d{12,14})$
 const MARCAS_FORA_DO_FEED = new Set(["joico"]);   // K.Pro liberada na Meta (Mauricio, 29/11)
 
 export function feedProdutosXml(comPrecoFechado = false): string {
-  // sem preço de varejo publicado o feed sai vazio (nunca o preço de distribuidora)
-  const itens = !PRECOS_PUBLICADOS || (LOJA.precoFechado && !comPrecoFechado)
+  // sem preço de varejo publicado, ou com as compras ainda fechadas, o feed sai
+  // vazio: anúncio não pode levar a uma loja onde não dá para comprar
+  const itens = !PRECOS_PUBLICADOS || !VENDAS_ABERTAS || (LOJA.precoFechado && !comPrecoFechado)
     ? []
     : produtos.filter((p) => !MARCAS_FORA_DO_FEED.has(p.marca)).flatMap((p) => {
         const marca = obterMarca(p.marca)?.nome ?? p.marca;

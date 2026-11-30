@@ -23,6 +23,7 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
   - O catálogo publicado guarda **só o preço final**. O custo nunca entra no repositório (o `.gitignore` barra `custos*.json`).
   - Produto sem custo sai sem preço e sem estoque. Nunca herdar o preço de distribuidora (o "preço" que vem da API de loja do Hub).
   - Enquanto o custo não chega, o catálogo vem sem preço (`politicaPreco: "aguardando-custo"`): o site mostra "Preço em breve", não deixa comprar, e o feed do Google/Meta e os dados estruturados saem sem preço.
+  - **Estado em 30/11/2026:** custos tirados do Hub (ferramenta de leitura) para as 1.614 variações com estoque e aplicados (1.610 com preço; provadores fora). É uma foto do dia: para atualizar, rodar de novo `aplicar-preco-varejo.mjs` com um `custos.json` novo, ou montar a sincronização diária com a chave do Hub no Render.
 - **Identidade vem do servidor:** sessão emitida pelo servidor depois do código por e-mail. Nada de senha ou hash no código do site.
 - Preços **sempre em centavos** (inteiro). Formatação só na borda de apresentação.
 - Textos de interface em pt-BR, centralizados em `src/lib/copy/`.
@@ -51,7 +52,7 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
   - prédio vinho e piso rosado.
 
   As medidas ficam no topo de `components/loja3d/cena.ts` (`RAIO_SALAO`, `MEIA_FRENTE`, `MEIA_FUNDO`).
-- **Compras fechadas** até o pagamento de verdade existir (`NEXT_PUBLIC_VENDAS_ABERTAS`, `lib/vendas.ts`): dá para ver preço e montar a sacola, mas o checkout só avisa "as compras abrem em breve". Nada de pedido de demonstração.
+- **Compras fechadas** até o pagamento de verdade existir (`NEXT_PUBLIC_VENDAS_ABERTAS`, `lib/vendas.ts`): dá para ver preço e montar a sacola, mas o checkout só avisa "as compras abrem em breve". Nada de pedido de demonstração, nada de frete simulado na página do produto e o feed do Google/Meta sai vazio.
 - **Pix com desconto e parcelamento: desligados** (`DESCONTO_PIX_PCT = 0`, `MAX_PARCELAS = 1` em `lib/preco.ts`) até a loja definir o pagamento. As linhas "no Pix" e "x sem juros" só aparecem quando esses valores mudarem.
 - Ainda **a definir** com a loja: domínio (por enquanto o endereço do Render), pagamento (o rodapé esconde os meios até lá) e regras comerciais (frete, cupom, brinde).
 - **Prévia:** enquanto não lança, o build sai com `NEXT_PUBLIC_PREVIA=1` e fica fora do Google (noindex e robots.txt fechado).

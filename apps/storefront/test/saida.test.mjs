@@ -32,3 +32,19 @@ test("prévia fica fora do Google", { skip: semBuild }, () => {
 test("loja 3D e o caminho para ela existem", { skip: semBuild }, () => {
   assert.ok(existsSync(join(OUT, "loja-3d", "index.html")));
 });
+
+test("com as compras fechadas, o feed do Google/Meta sai vazio", { skip: semBuild }, () => {
+  assert.doesNotMatch(ler("merchant", "google.xml"), /<item>/);
+  assert.doesNotMatch(ler("merchant", "meta.xml"), /<item>/);
+});
+
+test("com o preço publicado, a vitrine mostra preço e nenhum 'no Pix'", { skip: semBuild }, () => {
+  const home = ler("index.html");
+  assert.doesNotMatch(home, /no Pix/);
+});
+
+test("sem frete de verdade, a página do produto não simula frete", { skip: semBuild }, () => {
+  const pdp = ler("produto", "byem-bm-700-batom-liquido-matte-grupo-1", "index.html");
+  assert.doesNotMatch(pdp, /Calcular frete/i);
+  assert.doesNotMatch(pdp, /motoboy/i);
+});

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useB2B } from "@/lib/b2b/contexto";
+import { VENDAS_ABERTAS } from "@/lib/vendas";
 import { LOJA } from "@/lib/loja";
 import { PrecoProtegido } from "@/components/b2b/PrecoProtegido";
 import { useCarrinho } from "@/lib/carrinho/contexto";
@@ -242,7 +243,9 @@ export function ColunaCompra({ produto: produtoBase }: { produto: Produto }) {
           {/* espaço para a barra fixa mobile não cobrir conteúdo */}
           <div aria-hidden="true" className="h-2 md:hidden" />
 
-          {/* frete por CEP dentro da PDP — decisão de PRD */}
+          {/* frete por CEP dentro da PDP — só com o frete de verdade ligado (junto com as
+              compras); antes disso a simulação herdada inventava valor e prazo */}
+          {VENDAS_ABERTAS && (
           <form onSubmit={calcular} className="mt-5 rounded-[8px] bg-superficie p-4">
             <label htmlFor="cep-pdp" className="flex items-center gap-1.5 text-[0.875rem] font-medium text-tinta">
               📍 {copy.pdp.calcularFrete}
@@ -290,6 +293,7 @@ export function ColunaCompra({ produto: produtoBase }: { produto: Produto }) {
               </ul>
             )}
           </form>
+          )}
         </>
       ) : (
         /* estado esgotado com avise-me — ticket 3.8 */
