@@ -18,6 +18,7 @@ import {
   formatarPreco,
   parcelamento,
   precoPix,
+  TEM_DESCONTO_PIX,
 } from "@/lib/preco";
 import { Logo } from "@/components/layout/Logo";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
@@ -544,7 +545,7 @@ export function CheckoutForm() {
                   <dd className="num">-{formatarPreco(carrinho.descontoCentavos)}</dd>
                 </div>
               )}
-              {meio === "pix" && (
+              {meio === "pix" && TEM_DESCONTO_PIX && (
                 <div className="flex justify-between text-sucesso">
                   <dt>{copy.carrinho.descontoPix}</dt>
                   <dd className="num">-{formatarPreco(baseComCupom - precoPix(baseComCupom))}</dd>

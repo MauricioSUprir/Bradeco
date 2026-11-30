@@ -11,6 +11,7 @@ import { useConta } from "@/lib/conta/contexto";
 import { useFavoritos } from "@/lib/favoritos/contexto";
 import { NEGOCIO, linkWhatsapp } from "@/lib/negocio";
 import { Logo } from "./Logo";
+import { AlternarVersao, Atalho3D, LinkVersaoMenu } from "./AlternarVersao";
 import { BuscaHeader } from "./BuscaHeader";
 import { FaixaVantagens } from "./FaixaVantagens";
 
@@ -77,6 +78,7 @@ export function Header() {
               {atalhos.entregaRio}
             </li>
           )}
+          <AlternarVersao />
         </ul>
         <ul className="flex items-center gap-6">
           <li>
@@ -125,6 +127,7 @@ export function Header() {
         </div>
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <Atalho3D />
           <Link
             href="/conta#favoritos"
             className="relative hidden h-11 w-11 items-center justify-center rounded-[4px] text-grafite hover:bg-superficie sm:flex"
@@ -335,6 +338,7 @@ export function Header() {
               </svg>
               {usuario ? `${copy.conta.ola(usuario.nome)} Ver minha conta` : `${copy.conta.entrar} ou criar conta`}
             </Link>
+            <LinkVersaoMenu aoClicar={() => setMenuMobileAberto(false)} />
             <ul className="grid grid-cols-2 gap-2 text-[0.875rem]">
               {[
                 ...(LOJA.b2b ? [{ href: "/profissional", rotulo: atalhos.profissional }] : []),

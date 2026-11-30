@@ -3,8 +3,13 @@
  * Formatação apenas na borda de apresentação.
  */
 
-export const DESCONTO_PIX_PCT = 5;
-export const MAX_PARCELAS = 6;
+// Cherry Beauty: o pagamento ainda vai ser definido pela loja. Até lá, nada
+// de desconto no Pix nem de parcelamento anunciado (os 5% e os 6x eram regras
+// da BeautyNow). Quando a loja definir, é só mudar aqui: as telas ligam sozinhas.
+export const DESCONTO_PIX_PCT = 0;
+export const MAX_PARCELAS = 1;
+/** true quando a loja tem desconto no Pix (as linhas "no Pix" só aparecem assim) */
+export const TEM_DESCONTO_PIX = DESCONTO_PIX_PCT > 0;
 export const PARCELA_MINIMA_CENTAVOS = 3000; // R$ 30,00
 // pedido mínimo desligado a pedido do Mauricio (20/08) — qualquer valor finaliza
 export const PEDIDO_MINIMO_CENTAVOS = 0;

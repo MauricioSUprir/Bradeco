@@ -12,16 +12,19 @@
     "build:previa": "STATIC_EXPORT=1 NEXT_PUBLIC_PREVIA=1 next build"
   },
   "dependencies": {
+    "@google/model-viewer": "4.0.0",
     "next": "^15.4.6",
     "posthog-js": "^1.297.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.11",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.169.0",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.8.0"
   }

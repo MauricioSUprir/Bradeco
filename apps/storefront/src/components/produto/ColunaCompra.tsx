@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useB2B } from "@/lib/b2b/contexto";
+import { LOJA } from "@/lib/loja";
 import { PrecoProtegido } from "@/components/b2b/PrecoProtegido";
 import { useCarrinho } from "@/lib/carrinho/contexto";
 import { EVENTO_AJUSTES, aplicarAjustesProduto } from "@/lib/catalogo/ajustes";
@@ -15,6 +16,7 @@ import type { Produto } from "@/lib/catalogo/tipos";
 import { calcularFrete, validarCep, type OpcaoFrete } from "@/lib/frete";
 import {
   DESCONTO_PIX_PCT,
+  TEM_DESCONTO_PIX,
   formatarPreco,
   parcelamento,
   percentualDesconto,
@@ -112,16 +114,20 @@ export function ColunaCompra({ produto: produtoBase }: { produto: Produto }) {
                 {copy.pdp.de} <s>{formatarPreco(variante.precoDe)}</s>
               </p>
             )}
-            <p className="num mt-2 text-[1.0625rem] font-semibold text-sucesso">
-              {formatarPreco(precoPix(variante.precoPor))} {copy.pdp.noPix}{" "}
-              <span className="text-[0.8125rem] font-medium">
-                ({DESCONTO_PIX_PCT}% {copy.pdp.off})
-              </span>
-            </p>
-            <p className="num mt-0.5 text-[0.875rem] text-grafite">
-              {copy.pdp.emAte} {parcela.vezes}x de {formatarPreco(parcela.valor)}{" "}
-              {copy.pdp.semJuros}
-            </p>
+            {TEM_DESCONTO_PIX && (
+              <p className="num mt-2 text-[1.0625rem] font-semibold text-sucesso">
+                {formatarPreco(precoPix(variante.precoPor))} {copy.pdp.noPix}{" "}
+                <span className="text-[0.8125rem] font-medium">
+                  ({DESCONTO_PIX_PCT}% {copy.pdp.off})
+                </span>
+              </p>
+            )}
+            {parcela.vezes > 1 && (
+              <p className="num mt-0.5 text-[0.875rem] text-grafite">
+                {copy.pdp.emAte} {parcela.vezes}x de {formatarPreco(parcela.valor)}{" "}
+                {copy.pdp.semJuros}
+              </p>
+            )}
             {variante.estoque <= 5 && (
               <p className="mt-2 text-[0.8125rem] font-medium text-alerta">
                 {copy.pdp.ultimasUnidades(variante.estoque)}
@@ -168,22 +174,28 @@ export function ColunaCompra({ produto: produtoBase }: { produto: Produto }) {
       {/* sem preço liberado não há compra — no celular, uma barra fixa leva
           direto ao cadastro do CNPJ (senão a tela fica sem ação) */}
       {!liberado ? (
-        <Link
-          href="/profissional"
-          data-barra-fixa="cnpj"
-          className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-center bg-roxo px-4 text-[0.9375rem] font-semibold text-white md:hidden"
-        >
-          {copy.b2b.liberarPrecos}
-        </Link>
+        // no varejo sem preço publicado não há cadastro a fazer: o aviso
+        // "Preço em breve" já aparece no lugar do preço
+        LOJA.precoFechado ? (
+          <Link
+            href="/profissional"
+            data-barra-fixa="cnpj"
+            className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-center bg-roxo px-4 text-[0.9375rem] font-semibold text-white md:hidden"
+          >
+            {copy.b2b.liberarPrecos}
+          </Link>
+        ) : null
       ) : disponivel ? (
         <>
           {/* quantidade + CTA — fixo no rodapé em mobile: preço e CTA sempre
               visíveis sem rolagem em 360×640 (regra crítica de docs/03 §5) */}
           <p className="fixed inset-x-0 bottom-[72px] z-30 flex items-baseline justify-between border-t border-linha bg-white px-4 pt-2 md:hidden">
             <span className="num text-[1.0625rem] font-bold">{formatarPreco(variante.precoPor)}</span>
-            <span className="num text-[0.875rem] font-semibold text-sucesso">
-              {formatarPreco(precoPix(variante.precoPor))} {copy.pdp.noPix}
-            </span>
+            {TEM_DESCONTO_PIX && (
+              <span className="num text-[0.875rem] font-semibold text-sucesso">
+                {formatarPreco(precoPix(variante.precoPor))} {copy.pdp.noPix}
+              </span>
+            )}
           </p>
           <div data-barra-fixa="compra" className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-white px-4 pb-4 pt-2 md:static md:mx-0 md:mt-5 md:border-0 md:p-0">
             <div className="flex items-center rounded-[40px] border border-linha">

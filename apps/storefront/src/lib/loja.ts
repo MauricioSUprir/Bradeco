@@ -75,9 +75,9 @@ const CONFIGS: Record<LojaId, ConfigLoja> = {
     b2b: false,
     precoFechado: false,
     vitrineProfissional: false,
-    loja3d: false,
+    // loja em 3D e "ver no espaço" (RA) ligados (pedido da loja, 30/11/2026)
+    loja3d: true,
   },
-
 };
 
 export const LOJA: ConfigLoja = CONFIGS[LOJA_ID];

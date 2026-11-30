@@ -5,7 +5,7 @@ import { copy } from "@/lib/copy";
 import { notaMedia, obterMarca, temEstoque } from "@/lib/catalogo/consultas";
 import { useProdutoAjustado } from "@/lib/catalogo/useProdutoAjustado";
 import type { Produto } from "@/lib/catalogo/tipos";
-import { DESCONTO_PIX_PCT, formatarPreco, parcelamento, percentualDesconto, precoPix } from "@/lib/preco";
+import { DESCONTO_PIX_PCT, TEM_DESCONTO_PIX, formatarPreco, parcelamento, percentualDesconto, precoPix } from "@/lib/preco";
 import { useCarrinho } from "@/lib/carrinho/contexto";
 import { PrecoProtegido } from "@/components/b2b/PrecoProtegido";
 import { BotaoFavorito } from "./BotaoFavorito";
@@ -132,23 +132,30 @@ export function CardProduto({
                 ) : (
                   <span className="block min-h-[1.0625rem]" aria-hidden="true" />
                 )}
-                <p className="num text-[1rem] font-bold leading-snug text-roxo">
-                  {formatarPreco(precoPix(variante.precoPor))}{" "}
-                  <span className="text-[0.75rem] font-medium">
-                    {copy.card.noPix}
-                    {/* no celular o card é estreito: o "% OFF" quebrava a linha */}
-                    <span className="hidden sm:inline"> {DESCONTO_PIX_PCT}% OFF</span>
-                  </span>
-                </p>
-                <p className="num text-[0.75rem] text-grafite">
-                  {copy.card.ouNoCartao(formatarPreco(variante.precoPor))}
-                  {parcela.vezes > 1 && (
-                    <>
-                      {" "}
-                      {copy.card.ate} {parcela.vezes}x {copy.card.semJuros}
-                    </>
-                  )}
-                </p>
+                {TEM_DESCONTO_PIX ? (
+                  <>
+                    <p className="num text-[1rem] font-bold leading-snug text-roxo">
+                      {formatarPreco(precoPix(variante.precoPor))}{" "}
+                      <span className="text-[0.75rem] font-medium">
+                        {copy.card.noPix}
+                        {/* no celular o card é estreito: o "% OFF" quebrava a linha */}
+                        <span className="hidden sm:inline"> {DESCONTO_PIX_PCT}% OFF</span>
+                      </span>
+                    </p>
+                    <p className="num text-[0.75rem] text-grafite">
+                      {copy.card.ouNoCartao(formatarPreco(variante.precoPor))}
+                      {parcela.vezes > 1 && (
+                        <>
+                          {" "}
+                          {copy.card.ate} {parcela.vezes}x {copy.card.semJuros}
+                        </>
+                      )}
+                    </p>
+                  </>
+                ) : (
+                  // sem regra de pagamento definida: um preço só, sem promessa de Pix ou parcela
+                  <p className="num text-[1rem] font-bold leading-snug text-roxo">{formatarPreco(variante.precoPor)}</p>
+                )}
               </PrecoProtegido>
             </div>
           ) : (

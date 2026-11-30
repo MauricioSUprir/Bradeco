@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useCarrinho } from "@/lib/carrinho/contexto";
-import { PEDIDO_MINIMO_CENTAVOS, formatarPreco, precoPix } from "@/lib/preco";
+import { PEDIDO_MINIMO_CENTAVOS, TEM_DESCONTO_PIX, formatarPreco, precoPix } from "@/lib/preco";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
 import { BarraFreteGratis } from "./BarraFreteGratis";
 import { CheckAnimado } from "@/components/efeitos/Vidro";
@@ -245,14 +245,16 @@ export function DrawerCarrinho() {
                     </dd>
                   </div>
                 )}
-                <div className="flex justify-between text-sucesso">
-                  <dt>{copy.carrinho.totalNoPix}</dt>
-                  <dd className="num font-semibold">
-                    {formatarPreco(
-                      precoPix(carrinho.subtotalCentavos - carrinho.descontoCentavos)
-                    )}
-                  </dd>
-                </div>
+                {TEM_DESCONTO_PIX && (
+                  <div className="flex justify-between text-sucesso">
+                    <dt>{copy.carrinho.totalNoPix}</dt>
+                    <dd className="num font-semibold">
+                      {formatarPreco(
+                        precoPix(carrinho.subtotalCentavos - carrinho.descontoCentavos)
+                      )}
+                    </dd>
+                  </div>
+                )}
               </dl>
 
               {abaixoDoMinimo && (

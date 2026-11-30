@@ -840,37 +840,49 @@ export const copy = {
               { texto: "BE2", sufixo: "BEAUTY", destaque: true },
               { texto: "ONLY PROFESSIONAL", destaque: false },
             ]
-          : [{ texto: LOJA.nome.toUpperCase(), destaque: true }],
-    fraseVitrine: LOJA.id === "beautynow" ? "Beleza que acontece agora." : LOJA.id === "be2beauty" ? "Only professional." : null,
+          : LOJA.id === "cherry"
+            ? [
+                { texto: "CHERRY", destaque: true },
+                { texto: "BELEZA DO SEU JEITO", destaque: false },
+              ]
+            : [{ texto: LOJA.nome.toUpperCase(), destaque: true }],
+    fraseVitrine:
+      LOJA.id === "beautynow"
+        ? "Beleza que acontece agora."
+        : LOJA.id === "be2beauty"
+          ? "Only professional."
+          : LOJA.id === "cherry"
+            ? "Beleza do seu jeito."
+            : null,
     // a atendente do caixa (agente de vendas no WhatsApp)
+    // o caixa da loja 3D (a chave segue "larissa" porque o código da cena usa
+    // esse nome). Na Cherry não há atendente de WhatsApp: o caixa fecha a
+    // compra no site, e o pagamento ainda vai ser definido pela loja.
     larissa: {
-      nome: "Larissa",
-      balao: ["Oi! Sou a Larissa", "Clique para conversar"] as [string, string],
-      balaoToque: ["Oi! Sou a Larissa", "Toque para conversar"] as [string, string],
-      titulo: "Oi! Eu sou a Larissa",
-      texto: LOJA.b2b
-        ? `Atendo salões e profissionais no WhatsApp da ${LOJA.nome}: tiro dúvidas, indico linhas e fecho seu pedido com você.`
-        : `Atendo no WhatsApp da ${LOJA.nome}: tiro dúvidas, indico produtos para o seu cabelo e a sua pele e fecho o pedido com você.`,
-      botao: "Falar com a Larissa no WhatsApp",
+      nome: "Caixa",
+      balao: ["Aqui é o caixa", "Clique para fechar a compra"] as [string, string],
+      balaoToque: ["Aqui é o caixa", "Toque para fechar a compra"] as [string, string],
+      titulo: "Caixa da Cherry",
+      texto: "Pegue os produtos nas prateleiras e volte aqui para fechar a compra.",
+      botao: "Falar no WhatsApp",
       continuar: "Continuar passeando",
-      fechar: "Fechar a conversa com a Larissa",
-      /** no caixa: a Larissa fecha a compra no checkout do site (Pix ou cartão pelo Mercado Pago) */
-      caixaTexto: "Posso fechar a sua compra? Você paga aqui no site, com Pix ou cartão.",
+      fechar: "Fechar o caixa",
+      caixaTexto: "Confira a sua cesta e feche a compra aqui no site.",
       cestaTitulo: "Sua cesta",
       cestaVazia: "Sua cesta ainda está vazia. Pegue os produtos nas prateleiras e volte aqui no caixa.",
       maisItens: (n: number) => (n === 1 ? "e mais 1 produto" : `e mais ${n} produtos`),
       subtotal: "Subtotal",
       desconto: "Cupom",
       totalPix: "Total no Pix",
-      pagar: "Pagar agora: Pix ou cartão",
-      seguro: "Pagamento seguro pelo Mercado Pago. Frete e prazo você vê no próximo passo.",
-      ouWhatsapp: "Prefere fechar comigo no WhatsApp?",
+      pagar: "Fechar a compra",
+      seguro: "Frete, prazo e forma de pagamento você vê no próximo passo.",
+      ouWhatsapp: "Prefere fechar pelo WhatsApp?",
       irAoCaixa: "Caixa",
-      irAoCaixaRotulo: (n: number) => (n ? `Ir ao caixa pagar (${n} ${n === 1 ? "item" : "itens"} na cesta)` : "Ir ao caixa falar com a Larissa"),
+      irAoCaixaRotulo: (n: number) => (n ? `Ir ao caixa pagar (${n} ${n === 1 ? "item" : "itens"} na cesta)` : "Ir ao caixa"),
       mensagem: (itens: string[]) =>
         itens.length
-          ? `Oi, Larissa! Estou na loja 3D do site e coloquei na cesta: ${itens.join(", ")}. Pode me ajudar a fechar?`
-          : "Oi, Larissa! Estou na loja 3D do site e queria uma ajuda para escolher.",
+          ? `Oi! Estou na loja 3D da Cherry e coloquei na cesta: ${itens.join(", ")}. Pode me ajudar a fechar?`
+          : "Oi! Estou na loja 3D da Cherry e queria uma ajuda para escolher.",
     },
     guia: {
       botao: "Onde fica?",

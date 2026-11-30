@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useB2B } from "@/lib/b2b/contexto";
 import { atalhosDaBusca, buscar, obterMarca } from "@/lib/catalogo/consultas";
-import { formatarPreco, precoPix } from "@/lib/preco";
+import { TEM_DESCONTO_PIX, formatarPreco, precoPix } from "@/lib/preco";
 import { copy } from "@/lib/copy";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
 import { registrar } from "@/lib/rastreio";
@@ -156,7 +156,9 @@ export function BuscaHeader() {
                           <>
                             {" · "}
                             <span className="num font-medium text-sucesso">
-                              {formatarPreco(precoPix(p.variantes[0].precoPor))} no Pix
+                              {TEM_DESCONTO_PIX
+                                ? `${formatarPreco(precoPix(p.variantes[0].precoPor))} ${copy.card.noPix}`
+                                : formatarPreco(p.variantes[0].precoPor)}
                             </span>
                           </>
                         )}

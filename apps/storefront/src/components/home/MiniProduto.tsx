@@ -10,7 +10,7 @@ import { obterMarca } from "@/lib/catalogo/consultas";
 import { useProdutoAjustado } from "@/lib/catalogo/useProdutoAjustado";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { copy } from "@/lib/copy";
-import { formatarPreco, percentualDesconto, precoPix } from "@/lib/preco";
+import { TEM_DESCONTO_PIX, formatarPreco, percentualDesconto, precoPix } from "@/lib/preco";
 import { PrecoProtegido } from "@/components/b2b/PrecoProtegido";
 import { urlProduto } from "@/components/produto/CardProduto";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
@@ -42,8 +42,8 @@ export function MiniProduto({ produto: produtoBase }: { produto: Produto }) {
           <div className="mt-1">
             <PrecoProtegido comLink={false} compacto>
               <p className="num text-[0.875rem] font-bold text-roxo">
-                {formatarPreco(precoPix(variante.precoPor))}{" "}
-                <span className="text-[0.75rem] font-medium">{copy.card.noPix}</span>
+                {formatarPreco(TEM_DESCONTO_PIX ? precoPix(variante.precoPor) : variante.precoPor)}
+                {TEM_DESCONTO_PIX && <span className="text-[0.75rem] font-medium"> {copy.card.noPix}</span>}
               </p>
             </PrecoProtegido>
           </div>
