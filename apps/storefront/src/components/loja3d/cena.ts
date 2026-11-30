@@ -37,6 +37,8 @@
  * longe; quem chega perto ganha a foto em resolução maior.
  */
 import * as THREE from "three";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { CAMINHO_CABINHO, CAMINHO_CEREJA } from "@/components/marca/SimboloCereja";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -47,7 +49,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { montarProduto3D } from "./produto3d";
 import { criarCesta, type ItemCesta } from "./cesta";
 import { criarCidade } from "./cidade";
-import { texturasCalcadao, texturasCimento } from "./texturas-cidade";
+import { texturasCimento } from "./texturas-cidade";
 import { texturasMadeira, texturasPorcelanato, texturasTecido, texturaTerra } from "./texturas";
 import { ajustesSuperficie, criarReflexo, prepararSuperficie, type Receptor } from "./superficie";
 import { criarLuzAssada, type LuzAssada, type ReceptorAssado } from "./luz-assada";
@@ -167,12 +169,37 @@ export interface Cena {
 }
 
 const OLHO = 1.6; // altura dos olhos
-const LARGURA = 30; // salão (x)
-const FUNDO = 20; // salão (z); a entrada fica em +z
+// Cherry: o salão é REDONDO (pedido da loja: nada da caixa quadrada da BeautyNow).
+// Um círculo de 12,5 m de raio, cortado reto só na frente (fachada com a porta)
+// e no fundo (parede do logo, com o caixa). As laterais são arcos.
+const RAIO_SALAO = 12.5;
+const MEIA_FRENTE = 4.5; // meia largura da fachada reta
+const MEIA_FUNDO = 5.0; // meia largura da parede reta do fundo
+const LARGURA = RAIO_SALAO * 2; // caixa que contém o salão (x)
 const X0 = -LARGURA / 2;
 const X1 = LARGURA / 2;
-const Z0 = -FUNDO / 2;
-const Z1 = FUNDO / 2;
+const Z0 = -Math.sqrt(RAIO_SALAO ** 2 - MEIA_FUNDO ** 2); // fundo reto
+const Z1 = Math.sqrt(RAIO_SALAO ** 2 - MEIA_FRENTE ** 2); // fachada; a entrada fica em +z
+const FUNDO = Z1 - Z0; // caixa que contém o salão (z)
+/** ângulo (a partir de +z, para +x) onde a curva encontra a fachada e o fundo */
+const ANG_FRENTE = Math.asin(MEIA_FRENTE / RAIO_SALAO);
+const ANG_FUNDO = Math.PI - Math.asin(MEIA_FUNDO / RAIO_SALAO);
+/** spots do teto em anéis em volta do meio (só os que caem dentro do salão) */
+const POS_SPOTS: [number, number][] = [];
+for (const [r, n] of [
+  [5.2, 14],
+  [8.0, 22],
+  [10.9, 30],
+] as const) {
+  for (let k = 0; k < n; k++) {
+    const a = ((k + 0.5) / n) * Math.PI * 2;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    if (z > -Math.sqrt(RAIO_SALAO ** 2 - MEIA_FUNDO ** 2) + 0.8 && z < Math.sqrt(RAIO_SALAO ** 2 - MEIA_FRENTE ** 2) - 0.8) POS_SPOTS.push([x, z]);
+  }
+}
+/** ponto da curva no ângulo `a` (a partir de +z), a `r` metros do centro */
+const naCurva = (a: number, r = RAIO_SALAO): [number, number] => [Math.sin(a) * r, Math.cos(a) * r];
 const ALTURA = 4.0; // pé-direito
 const PAREDE = 0.4;
 const VAO = 1.5; // meia porta
@@ -414,8 +441,9 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   const tecidoTapete = texturasTecido({ base: profissional ? "#d3d2d8" : hex(lilasClaro), fio: 4, semente: 9, pelo: 0.7 });
   const madeira = texturasMadeira({ clara: "#d2b18c", escura: "#b48a62", semente: 5 });
   const mat = {
-    parede: fisico(profissional ? "#ebe8e4" : "#ece4da", { roughness: 0.92 }),
-    casca: fisico(profissional ? escura : "#2b2b31", { roughness: 0.5 }),
+    parede: fisico(profissional ? "#ebe8e4" : "#f5e7e5", { roughness: 0.92 }),
+    // por fora e nos pilares, o vinho da marca
+    casca: fisico(profissional ? escura : escura.clone().lerp(new THREE.Color("#000000"), 0.25), { roughness: 0.45 }),
     movel: fisico("#fbfaf7", { roughness: 0.36 }),
     tampo: fisico("#ffffff", { roughness: 0.22 }),
     marca: fisico("#f8f6f2", { roughness: 0.8 }),
@@ -546,13 +574,14 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   const livre = new Uint8Array(GX * GZ).fill(1);
   const celX = (i: number) => X0 + (i + 0.5) * CELULA;
   const celZ = (j: number) => Z0 + (j + 0.5) * CELULA;
-  const naFachada = (z: number) => z > Z1 - RAIO && z < Z1 + PAREDE + RAIO;
   for (let j = 0; j < GZ; j++) {
     for (let i = 0; i < GX; i++) {
       const x = celX(i);
       const z = celZ(j);
-      const foraDosLimites = x < X0 + RAIO || x > X1 - RAIO || z < Z0 + RAIO || z > Z1 + FORA - RAIO;
-      if (foraDosLimites || (naFachada(z) && Math.abs(x) > VAO - RAIO)) livre[j * GX + i] = 0;
+      const noSalao = Math.hypot(x, z) < RAIO_SALAO - RAIO && z > Z0 + RAIO && z < Z1 - RAIO;
+      const naPorta = Math.abs(x) < VAO - RAIO && z >= Z1 - RAIO && z <= Z1 + PAREDE + RAIO;
+      const naCalcada = z > Z1 + PAREDE + RAIO && z < Z1 + FORA - RAIO && Math.abs(x) < X1 - RAIO;
+      if (!noSalao && !naPorta && !naCalcada) livre[j * GX + i] = 0;
     }
   }
   function bloquearRet(f: Moldura, u0: number, u1: number, v0: number, v1: number) {
@@ -794,16 +823,33 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
     eixoV: new THREE.Vector3(0, 0, FUNDO),
     normal: new THREE.Vector3(0, 1, 0),
   };
-  const receptoresParede: Receptor[] = [
-    { origem: new THREE.Vector3(X0, 0, Z0 + 0.02), eixoU: new THREE.Vector3(LARGURA, 0, 0), eixoV: new THREE.Vector3(0, ALTURA, 0), normal: new THREE.Vector3(0, 0, 1) },
-    { origem: new THREE.Vector3(X0 + 0.02, 0, Z0), eixoU: new THREE.Vector3(0, 0, FUNDO), eixoV: new THREE.Vector3(0, ALTURA, 0), normal: new THREE.Vector3(1, 0, 0) },
-    { origem: new THREE.Vector3(X1 - 0.02, 0, Z0), eixoU: new THREE.Vector3(0, 0, FUNDO), eixoV: new THREE.Vector3(0, ALTURA, 0), normal: new THREE.Vector3(-1, 0, 0) },
-  ];
+  // as paredes da Cherry são curvas (não cabem num plano só): ficam com a luz
+  // neutra do shader, sem a luz assada
+  const receptoresParede: Receptor[] = [];
+  /** o desenho do salão (círculo cortado na frente e no fundo), deitado no chão ou no teto */
+  function geoSalao(noTeto = false) {
+    const pontos: THREE.Vector2[] = [];
+    const k = noTeto ? 1 : -1; // a forma é desenhada em (x, k·z) e depois deitada
+    const arco = (de: number, ate: number) => {
+      for (let i = 0; i <= 48; i++) {
+        const [x, z] = naCurva(de + ((ate - de) * i) / 48);
+        pontos.push(new THREE.Vector2(x, k * z));
+      }
+    };
+    arco(ANG_FRENTE, ANG_FUNDO);
+    arco(-ANG_FUNDO, -ANG_FRENTE);
+    const geo = new THREE.ShapeGeometry(new THREE.Shape(pontos), 1);
+    geo.rotateX(noTeto ? Math.PI / 2 : -Math.PI / 2);
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - X0) / LARGURA, (pos.getZ(i) - Z0) / FUNDO);
+    return guardar(geo);
+  }
   const texPiso = texturasPorcelanato({
     lado: nivelInicial === "baixa" ? 512 : 1024,
-    base: profissional ? "#e8e6e2" : "#ece4da",
-    veio: profissional ? "#c9c7c4" : "#cdbfb0",
-    rejunte: profissional ? "#d6d3ce" : "#d9cdc0",
+    base: profissional ? "#e8e6e2" : "#f3e6e2",
+    veio: profissional ? "#c9c7c4" : "#d8c0c2",
+    rejunte: profissional ? "#d6d3ce" : "#e4d0ce",
     placa: 1.2,
     veios: 1.6,
     semente: 2,
@@ -819,8 +865,7 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
     envMapIntensity: 0.3,
   });
   const usarAssadaPiso = prepararSuperficie(matPiso, { reflexo, receptores: [receptorPiso] });
-  const piso = new THREE.Mesh(guardar(new THREE.PlaneGeometry(LARGURA, FUNDO)), matPiso);
-  piso.rotation.x = -Math.PI / 2;
+  const piso = new THREE.Mesh(geoSalao(), matPiso);
   piso.receiveShadow = true;
   cena.add(piso);
   const usarAssadaParede = prepararSuperficie(mat.parede, { receptores: receptoresParede });
@@ -843,29 +888,42 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   const paredeFundo = new Moldura(0, Z0, 0);
   const paredeEsq = new Moldura(X0, 0, Math.PI / 2); // u = -z
   const paredeDir = new Moldura(X1, 0, -Math.PI / 2); // u = z
-  caixa(mat.casca, paredeFundo, 0, ALTURA / 2, -PAREDE / 2, LARGURA + PAREDE * 2, ALTURA, PAREDE);
-  caixa(mat.parede, paredeFundo, 0, ALTURA / 2, 0.01, LARGURA, ALTURA, 0.02);
-  volumeCaixa(paredeFundo, 0, ALTURA / 2, -0.05, LARGURA, ALTURA, 0.1, null);
-  for (const lado of [-1, 1]) {
-    caixa(mat.casca, new Moldura(lado * (X1 + PAREDE / 2), 0, Math.PI / 2), 0, ALTURA / 2, 0, FUNDO, ALTURA, PAREDE);
-    caixa(mat.parede, new Moldura(lado * (X1 - 0.01), 0, Math.PI / 2), 0, ALTURA / 2, 0, FUNDO, ALTURA, 0.02);
-    volumeCaixa(new Moldura(lado * (X1 + 0.05), 0, Math.PI / 2), 0, ALTURA / 2, 0, FUNDO, ALTURA, 0.1, null);
+  // fundo reto, só na largura da parede do logo
+  caixa(mat.casca, paredeFundo, 0, ALTURA / 2, -PAREDE / 2, MEIA_FUNDO * 2 + 0.3, ALTURA, PAREDE);
+  caixa(mat.parede, paredeFundo, 0, ALTURA / 2, 0.01, MEIA_FUNDO * 2, ALTURA, 0.02);
+  volumeCaixa(paredeFundo, 0, ALTURA / 2, -0.05, MEIA_FUNDO * 2, ALTURA, 0.1, null);
+  // laterais em arco: gomos curtos, cada um virado para o meio do salão
+  {
+    const GOMOS = 36;
+    const passo = (ANG_FUNDO - ANG_FRENTE) / GOMOS;
+    const comp = 2 * RAIO_SALAO * Math.sin(passo / 2) + 0.04; // um tiquinho a mais: sem fresta entre os gomos
+    for (const lado of [-1, 1]) {
+      for (let g = 0; g < GOMOS; g++) {
+        const a = lado * (ANG_FRENTE + passo * (g + 0.5));
+        const [x, z] = naCurva(a, RAIO_SALAO * Math.cos(passo / 2));
+        const f = new Moldura(x, z, a + Math.PI); // v aponta para o meio
+        caixa(mat.casca, f, 0, ALTURA / 2, -PAREDE / 2, comp + 0.05, ALTURA, PAREDE);
+        caixa(mat.parede, f, 0, ALTURA / 2, 0.01, comp, ALTURA, 0.02);
+        volumeCaixa(f, 0, ALTURA / 2, -0.05, comp, ALTURA, 0.1, null);
+      }
+    }
   }
 
   // frente: pilares, vidro e porta dupla no meio
   const fachada = new Moldura(0, Z1 + PAREDE / 2, 0);
-  for (const x of [-(X1 + PAREDE / 2 - 0.3), -(VAO + 0.3), VAO + 0.3, X1 + PAREDE / 2 - 0.3]) {
-    caixa(mat.casca, fachada, x, ALTURA / 2, 0, 0.6 + (Math.abs(x) > 5 ? PAREDE : 0), ALTURA, PAREDE + 0.12);
+  for (const x of [-(MEIA_FRENTE - 0.1), -(VAO + 0.3), VAO + 0.3, MEIA_FRENTE - 0.1]) {
+    caixa(mat.casca, fachada, x, ALTURA / 2, 0, 0.6, ALTURA, PAREDE + 0.12);
   }
-  caixa(mat.casca, fachada, 0, ALTURA - 0.3, 0, LARGURA + PAREDE * 2, 0.6, PAREDE);
+  caixa(mat.casca, fachada, 0, ALTURA - 0.3, 0, MEIA_FRENTE * 2 + 0.4, 0.6, PAREDE);
   const matVidro = fisico("#dfe9ef", { transparent: true, opacity: 0.16, roughness: 0.04, depthWrite: false, side: THREE.DoubleSide });
   semSombra.add(matVidro);
   const altVidro = ALTURA - 0.6;
   for (const lado of [-1, 1]) {
-    const comp = X1 - 0.6 - (VAO + 0.6);
-    const meio = lado * (VAO + 0.6 + comp / 2);
+    const de = VAO + 0.6;
+    const comp = MEIA_FRENTE - 0.4 - de;
+    const meio = lado * (de + comp / 2);
     juntar(matVidro, geoPlano, matriz(meio, altVidro / 2, Z1 + 0.02, 0, comp, altVidro, 1));
-    for (let k = 0; k <= 4; k++) caixa(mat.metal, fachada, lado * (VAO + 0.6) + lado * k * (comp / 4), altVidro / 2, -0.12, 0.05, altVidro, 0.06);
+    for (let k = 0; k <= 2; k++) caixa(mat.metal, fachada, lado * de + lado * k * (comp / 2), altVidro / 2, -0.12, 0.05, altVidro, 0.06);
   }
   juntar(matVidro, geoPlano, matriz(0, 3.15, Z1 + 0.04, 0, VAO * 2, 0.5, 1));
   caixa(mat.metal, fachada, 0, 2.9, -0.14, VAO * 2, 0.05, 0.05);
@@ -914,13 +972,11 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
     0.56,
     1.4
   );
-  // calçada da loja: o calçadão de Copacabana, em pedra portuguesa (onde a pessoa começa)
-  const calcadao = texturasCalcadao(celular ? 512 : 1024, 8);
-  for (const t of [calcadao.cor, calcadao.normal, calcadao.rugosidade]) {
-    guardar(t);
-    t.repeat.set((LARGURA + 20) / 4, (FORA + 4) / 4);
-  }
-  const matCorredor = fisico("#ffffff", { map: calcadao.cor, normalMap: calcadao.normal, roughnessMap: calcadao.rugosidade, roughness: 1, envMapIntensity: 0.25 });
+  // calçada da loja: piso rosado de praça (onde a pessoa começa)
+  const calcada = texturasPorcelanato({ lado: celular ? 512 : 1024, base: "#ead6d6", veio: "#d3b6b9", rejunte: "#dcc4c6", placa: 0.8, veios: 1.2, semente: 7 });
+  descartar.push({ dispose: calcada.descartar });
+  for (const t of [calcada.cor, calcada.normal, calcada.rugosidade]) t.repeat.set((LARGURA + 20) / calcada.metros, (FORA + 4) / calcada.metros);
+  const matCorredor = fisico("#ffffff", { map: calcada.cor, normalMap: calcada.normal, roughnessMap: calcada.rugosidade, roughness: 1, envMapIntensity: 0.25 });
   const pisoFora = new THREE.Mesh(guardar(new THREE.PlaneGeometry(LARGURA + 20, FORA + 4)), matCorredor);
   pisoFora.rotation.x = -Math.PI / 2;
   pisoFora.position.set(0, -0.002, Z1 + PAREDE + (FORA + 4) / 2);
@@ -929,15 +985,21 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
 
   // teto com spots (só de perto; de cima a loja fica aberta, como maquete)
   const teto = new THREE.Group();
-  const forro = new THREE.Mesh(guardar(new THREE.PlaneGeometry(LARGURA, FUNDO)), basico("#f2eee8"));
-  forro.rotation.x = Math.PI / 2;
+  const forro = new THREE.Mesh(geoSalao(true), basico("#f6ecea"));
   forro.position.y = ALTURA;
   teto.add(forro);
   const spots = new THREE.InstancedMesh(guardar(new THREE.CircleGeometry(0.11, 20).rotateX(Math.PI / 2)), basico(acesa("#fff3dc", 4.5)), 300);
   let nSpot = 0;
-  for (let x = X0 + 1.5; x < X1; x += 2.5) for (let z = Z0 + 1.5; z < Z1; z += 2.5) spots.setMatrixAt(nSpot++, matriz(x, ALTURA - 0.005, z));
+  for (const [x, z] of POS_SPOTS) spots.setMatrixAt(nSpot++, matriz(x, ALTURA - 0.005, z));
   spots.count = nSpot;
   teto.add(spots);
+  // no meio do teto, um medalhão rosado com uma sanca de luz em volta (em cima da mesa redonda)
+  const medalhao = new THREE.Mesh(guardar(new THREE.CircleGeometry(3.4, 96).rotateX(Math.PI / 2)), basico(lilasClaro));
+  medalhao.position.y = ALTURA - 0.01;
+  teto.add(medalhao);
+  const sanca = new THREE.Mesh(guardar(new THREE.TorusGeometry(3.45, 0.045, 8, 128).rotateX(Math.PI / 2)), basico(acesa("#ffd9e2", 3.2)));
+  sanca.position.y = ALTURA - 0.03;
+  teto.add(sanca);
   cena.add(teto);
 
   // ---- luz: céu claro + uma luz alta que faz as sombras dos móveis + o reflexo do ambiente
@@ -1199,6 +1261,33 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
     }
   }
 
+  /** o "C" de cereja do logo, em 3D, num pedestal redondo rosa, virado para o meio do salão */
+  function cerejaGigante(cx: number, cz: number) {
+    const ALT = 2.0; // altura do C, em metros
+    const s = ALT / 600; // o desenho do símbolo tem 460 × 600
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 600"><path d="${CAMINHO_CEREJA}"/></svg>`;
+    const formas = new SVGLoader().parse(svg).paths.flatMap((p) => SVGLoader.createShapes(p));
+    const corpo = new THREE.ExtrudeGeometry(formas, { depth: 70, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 4, curveSegments: 24 });
+    // o y do SVG cresce para baixo: espelha, sobe e centraliza
+    corpo.scale(s, -s, s);
+    corpo.translate(-230 * s, 600 * s, -35 * s);
+    const [b0, b1, b2, b3] = CAMINHO_CABINHO.replace(/[MC,]/g, " ").trim().split(/\s+/).map(Number).reduce<number[][]>((acc, n, k) => {
+      if (k % 2 === 0) acc.push([n]);
+      else acc[acc.length - 1].push(n);
+      return acc;
+    }, []);
+    const ponto = ([x, y]: number[]) => new THREE.Vector3((x - 230) * s, (600 - y) * s, 0);
+    const cabinho = new THREE.TubeGeometry(new THREE.CubicBezierCurve3(ponto(b0), ponto(b1), ponto(b2), ponto(b3)), 32, 13.5 * s, 12, false);
+    const ang = Math.atan2(-cx, -cz);
+    const matCereja = fisico(primaria, { roughness: 0.22, metalness: 0.05 });
+    juntar(matCereja, guardar(corpo), matriz(cx, 0.42, cz, ang));
+    juntar(matCereja, guardar(cabinho), matriz(cx, 0.42, cz, ang));
+    juntar(fisico(lilasClaro, { roughness: 0.4 }), geoCilindro, matriz(cx, 0.2, cz, 0, 0.8, 0.4, 0.8));
+    juntar(mat.led, geoCilindro, matriz(cx, 0.015, cz, 0, 0.83, 0.02, 0.83));
+    mancha(matLuzRoxa, cx, cz, 3.2, 3.2);
+    bloquearCirculo(cx, cz, 0.8);
+  }
+
   /** painel iluminado na parede, com moldura branca */
   function painel(f: Moldura, u: number, larg: number, alt: number, tex: THREE.Texture) {
     caixa(mat.movel, f, u, 0.1 + alt / 2, 0.04, larg + 0.1, alt + 0.1, 0.08);
@@ -1264,33 +1353,35 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   // a ordem dos lugares é um passeio pela loja: fundo à esquerda, parede esquerda, ilhas,
   // parede direita e fundo à direita (no profissional, sem a 3ª estante do fundo à
   // direita: ali fica a porta da área interna)
+  // Cherry: estantes acompanhando a curva das laterais (viradas para o meio) e
+  // ilhas em anel em volta da mesa redonda do centro. O passeio começa no fundo
+  // à esquerda, desce a lateral esquerda, dá a volta no anel de ilhas e sobe a
+  // lateral direita até o fundo.
   type Lugar = (setor: number | null) => void;
-  const est = (x: number, z: number, ang: number): Lugar => (setor) => estante(x, z, ang, 3.0, setor);
-  const ilh = (x: number, z: number): Lugar => (setor) =>
-    ilha(x, z, Math.PI / 2, 3.2, 1.2, { setor, raio: profissional ? 0.12 : undefined, distVista: 1.45 });
+  const LARG_EST = 2.8;
+  const estCurva = (a: number): Lugar => {
+    const r = Math.sqrt((RAIO_SALAO - 0.04) ** 2 - (LARG_EST / 2) ** 2); // as quinas de trás encostam na parede
+    const [x, z] = naCurva(a, r);
+    return (setor) => estante(x, z, a + Math.PI, LARG_EST, setor);
+  };
+  // ilha deitada ao longo do anel (o comprido acompanha a volta)
+  const ilhAnel = (graus: number, r = 6.6): Lugar => {
+    const a = (graus * Math.PI) / 180;
+    const [x, z] = naCurva(a, r);
+    return (setor) => ilha(x, z, a, 3.0, 1.15, { setor, distVista: 1.45 });
+  };
+  const angEstantes = (() => {
+    const passo = 2 * Math.asin(LARG_EST / 2 / RAIO_SALAO) + 0.035;
+    const de = ANG_FRENTE + 0.06;
+    const ate = ANG_FUNDO - 0.06;
+    const n = Math.floor((ate - de) / passo);
+    const sobra = (ate - de - n * passo) / 2;
+    return Array.from({ length: n }, (_, k) => de + sobra + passo * (k + 0.5));
+  })();
   const caminho: Lugar[] = [
-    est(-6.45, Z0, 0),
-    est(-9.65, Z0, 0),
-    est(-12.85, Z0, 0),
-    est(X0, -7.6, Math.PI / 2),
-    est(X0, -4.4, Math.PI / 2),
-    est(X0, -1.2, Math.PI / 2),
-    est(X0, 2.0, Math.PI / 2),
-    ilh(-9.8, -2.4),
-    ilh(-9.8, 3.0),
-    ilh(-5.0, -2.4),
-    ilh(-5.0, 3.0),
-    ilh(5.0, -2.4),
-    ilh(5.0, 3.0),
-    ilh(9.8, -2.4),
-    ilh(9.8, 3.0),
-    est(X1, 2.0, -Math.PI / 2),
-    est(X1, -1.2, -Math.PI / 2),
-    est(X1, -4.4, -Math.PI / 2),
-    est(X1, -7.6, -Math.PI / 2),
-    ...(profissional ? [] : [est(12.85, Z0, 0)]),
-    est(9.65, Z0, 0),
-    est(6.45, Z0, 0),
+    ...[...angEstantes].reverse().map((a) => estCurva(-a)), // lateral esquerda, do fundo para a frente
+    ...[-152, -115, -75, -35, 35, 75, 115, 152].map((g) => ilhAnel(g)),
+    ...angEstantes.map((a) => estCurva(a)), // lateral direita, da frente para o fundo
   ];
   {
     const posCat = (c: string) => {
@@ -1383,40 +1474,13 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   }
 
   if (!profissional) {
-    // ===== conceito: mesa redonda no meio, cantinho lilás, painel com a marca na vertical
-    mesaRedonda(0, -1.9, 1.05);
-    for (const [x, comp] of [
-      [-6.6, 1.9],
-      [-2.7, 1.3],
-      [2.7, 1.3],
-      [6.6, 1.9],
-    ] as const) {
-      ilha(x, 6.6, 0, comp, 0.85, { setor: null, alta: false });
-    }
-    cantinho(-11.2, 6.6, Math.PI / 6, false);
-    painel(paredeEsq, -5.7, 1.8, 2.7, texPainelRoxo(512, 780));
-    const marcaForte = op.logo.find((l) => l.destaque)?.texto ?? "";
-    painel(
-      paredeDir,
-      5.4,
-      0.95,
-      3.1,
-      texPainelRoxo(300, 980, (g) => {
-        g.save();
-        g.translate(150, 490);
-        g.rotate(-Math.PI / 2);
-        g.fillStyle = "#ffffff";
-        g.font = `900 ${Math.min(210, 1500 / Math.max(3, marcaForte.length))}px ${op.fonte}`;
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText(marcaForte, 0, 0);
-        g.restore();
-      })
-    );
-    planta(X0 + 0.55, 4.3, 1.1);
-    planta(X0 + 0.55, 8.4, 1.1);
-    planta(X1 - 0.55, 3.9, 1.1);
-    planta(X1 - 0.55, 7.0, 1.2);
+    // ===== Cherry: mesa redonda no meio (embaixo da sanca), cantinho de sofá à
+    // esquerda da entrada e, à direita, a cereja gigante do logo (para foto)
+    mesaRedonda(0, 0, 1.4);
+    cantinho(-7.0, 6.6, Math.atan2(-6.6, 7.0), false);
+    cerejaGigante(7.0, 6.6);
+    planta(-(MEIA_FRENTE - 0.3), Z1 - 0.75, 1.1);
+    planta(MEIA_FRENTE - 0.3, Z1 - 0.75, 1.1);
   } else {
     // ===== profissional: ilha Destaques no meio, balcão com banquetas, marca na parede direita
     ilha(0, 0.3, Math.PI / 2, 3.2, 1.1, { setor: null, titulo: op.tituloDestaques.toUpperCase(), plantaNoTopo: true, distVista: 1.45 });
@@ -1515,8 +1579,8 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
           })
         : logo;
       return [
-        [-13.4, logo],
-        [13.4, frase],
+        [-(MEIA_FRENTE - 1.45), logo],
+        [MEIA_FRENTE - 1.45, frase],
       ];
     }
     const vitrines: [number, THREE.Texture][] = profissional
@@ -1527,15 +1591,15 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
       : vitrinesConceito();
     for (const [x, tex] of vitrines) {
       const [u] = dentro.local(x, Z1);
-      caixa(mat.movel, dentro, u, 1.55, 0.26, 2.45, 3.0, 0.12);
+      caixa(mat.movel, dentro, u, 1.4, 0.26, 1.55, 2.6, 0.12);
       const painelRua = new THREE.Mesh(geoPlano, basico(acesa("#ffffff", 1.3), { map: tex }));
-      painelRua.position.set(x, 1.55, Z1 - 0.195);
-      painelRua.scale.set(2.3, 2.9, 1);
+      painelRua.position.set(x, 1.4, Z1 - 0.195);
+      painelRua.scale.set(1.45, 2.5, 1);
       cena.add(painelRua);
-      mancha(matLuzRoxa, x, Z1 - 1.0, 3.0, 1.4);
-      bloquearRet(dentro, u - 1.25, u + 1.25, 0.18, 0.34);
+      mancha(matLuzRoxa, x, Z1 - 1.0, 2.2, 1.4);
+      bloquearRet(dentro, u - 0.8, u + 0.8, 0.18, 0.34);
     }
-    for (const x of [-10.6, -7.4, -4.2, 4.2, 7.4, 10.6]) {
+    for (const x of [-(MEIA_FRENTE - 1.45), MEIA_FRENTE - 1.45]) {
       const fm = new Moldura(x, Z1 - 0.9, 0);
       caixa(mat.movel, fm, 0, 0.3, 0, 1.5, 0.6, 0.6);
       caixa(mat.led, fm, 0, 0.02, 0, 1.54, 0.02, 0.64);
@@ -1596,7 +1660,7 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
       ...receptoresParede.map((r, i) => ({ ...r, largura: Math.round((i === 0 ? 1024 : 683) / (fraca ? 2 : 1)), altura: fraca ? 68 : 137, raio: 0.9, direcoes: fraca ? 12 : 20 })),
     ];
     const posSpots: THREE.Vector3[] = [];
-    for (let x = X0 + 1.5; x < X1; x += 2.5) for (let z = Z0 + 1.5; z < Z1; z += 2.5) posSpots.push(new THREE.Vector3(x, ALTURA - 0.02, z));
+    for (const [x, z] of POS_SPOTS) posSpots.push(new THREE.Vector3(x, ALTURA - 0.02, z));
     try {
       luzAssada = criarLuzAssada(renderer, cena, { receptores, spots: posSpots, camada: CAMADA_ASSADA, camadaSpot: CAMADA_SPOT, ladoProfundidade: fraca ? 512 : 1024, ladoSpot: fraca ? 256 : 512 });
     } catch {
@@ -1701,6 +1765,7 @@ export function criarCena(container: HTMLElement, op: OpcoesCena): Cena {
   ];
   let porta = 0; // 0 = fechada, 1 = aberta
   /** no vão da porta só se passa com ela aberta */
+  const naFachada = (z: number) => z > Z1 - RAIO && z < Z1 + PAREDE + RAIO;
   const barradoPelaPorta = (x: number, z: number) => naFachada(z) && Math.abs(x) < VAO && porta < 0.85;
   const pisavel = (x: number, z: number) => {
     const [i, j] = celula(x, z);

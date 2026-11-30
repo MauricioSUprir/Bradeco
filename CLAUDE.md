@@ -44,6 +44,13 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
   - sem as promessas comerciais deles (Pix com desconto, cupom BEMVINDO, brinde, parcelas, entrega no Rio, "15 anos");
   - sem as chaves de rastreio deles (PostHog, GA). As da Cherry Beauty entram por variável.
 - **Loja em 3D** (`/loja-3d`) e **"ver no seu espaço"** (RA, na página do produto) ligados (`LOJA.loja3d`, pedido da loja em 30/11/2026). O caixa da loja 3D leva ao checkout do site (não há atendente de WhatsApp na Cherry).
+- A loja 3D da Cherry é **própria, redonda** (pedido da loja: "não quadrada", diferente da BeautyNow):
+  - salão circular de 12,5 m de raio, reto só na fachada e na parede do logo;
+  - estantes acompanhando a curva, ilhas em anel e mesa redonda no centro, sob uma sanca de luz;
+  - cereja gigante do logo para foto;
+  - prédio vinho e piso rosado.
+
+  As medidas ficam no topo de `components/loja3d/cena.ts` (`RAIO_SALAO`, `MEIA_FRENTE`, `MEIA_FUNDO`).
 - **Pix com desconto e parcelamento: desligados** (`DESCONTO_PIX_PCT = 0`, `MAX_PARCELAS = 1` em `lib/preco.ts`) até a loja definir o pagamento. As linhas "no Pix" e "x sem juros" só aparecem quando esses valores mudarem.
 - Ainda **a definir** com a loja: domínio (por enquanto o endereço do Render), pagamento (o rodapé esconde os meios até lá) e regras comerciais (frete, cupom, brinde).
 - **Prévia:** enquanto não lança, o build sai com `NEXT_PUBLIC_PREVIA=1` e fica fora do Google (noindex e robots.txt fechado).
