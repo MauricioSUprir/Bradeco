@@ -33,7 +33,7 @@ export function exigirSessao({ repo, agora }) {
 
 export function exigirAdmin({ config }) {
   return (req, res, next) =>
-    ehAdminEmail(config, req.sessao?.email) ? next() : res.status(403).json({ erro: "Acesso restrito à equipe Bradeco." });
+    ehAdminEmail(config, req.sessao?.email) ? next() : res.status(403).json({ erro: "Acesso restrito à equipe Cherry Beauty." });
 }
 
 export function rotasAuth({ repo, email, config, agora }) {
@@ -63,8 +63,8 @@ export function rotasAuth({ repo, email, config, agora }) {
     });
     await email.enviar({
       para: endereco,
-      assunto: `Seu código de acesso Bradeco: ${codigo}`,
-      texto: `Use o código ${codigo} para entrar na loja Bradeco. Ele vale por 10 minutos. Se não foi você, ignore este e-mail.`,
+      assunto: `Seu código de acesso Cherry Beauty: ${codigo}`,
+      texto: `Use o código ${codigo} para entrar na Cherry Beauty. Ele vale por 10 minutos. Se não foi você, ignore este e-mail.`,
     });
     res.json({ ok: true, mensagem: MSG_ENVIADO });
   });

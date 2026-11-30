@@ -15,8 +15,8 @@ import { BuscaHeader } from "./BuscaHeader";
 import { FaixaVantagens } from "./FaixaVantagens";
 
 const atalhos = copy.header.atalhos;
-/** motoboy em 1 dia útil é só no Rio — a Bradeco atende SP */
-const entregaNoRio = LOJA_ID !== "bradeco";
+/** a entrega em 24h no Rio era da BeautyNow; a Cherry Beauty não promete prazo ainda */
+const entregaNoRio = false;
 
 /**
  * Topo em quatro camadas — ticket 2.1, estrutura estudada no benchmark
@@ -40,7 +40,7 @@ export function Header() {
     <FaixaVantagens />
 
     {/* barra de atalhos — só no computador; no celular os mesmos links vão no menu */}
-    <div className="barra-atalhos hidden border-b border-linha bg-superficie lg:block">
+    <div className="hidden border-b border-linha bg-superficie lg:block">
       <nav
         aria-label={atalhos.rotulo}
         className="container-bn flex h-9 items-center justify-between text-[0.8125rem] text-grafite"
@@ -101,7 +101,7 @@ export function Header() {
         <button
           type="button"
           /* text-tinta: sem cor própria o ícone herdava o preto da página e
-             sumia no topo escuro da Pulse e da Bradeco */
+             sumia no topo escuro da Pulse */
           className="flex h-11 w-11 items-center justify-center rounded-[4px] text-tinta hover:bg-superficie lg:hidden"
           aria-label={menuMobileAberto ? copy.header.fecharMenu : copy.header.menu}
           aria-expanded={menuMobileAberto}

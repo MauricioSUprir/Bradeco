@@ -1,5 +1,5 @@
 {
-  "name": "@bradeco/site",
+  "name": "@cherry-beauty/site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "build:visuais": "bash scripts/build-visuais.sh",
-    "test:visuais": "node --test test/*.test.mjs"
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.mjs",
+    "build:previa": "STATIC_EXPORT=1 NEXT_PUBLIC_PREVIA=1 next build"
   },
   "dependencies": {
     "next": "^15.4.6",

@@ -1,6 +1,6 @@
 /**
  * Envio de e-mail. Em desenvolvimento só registra no console (sem mostrar o
- * código, que é segredo); o envio real (Brevo) entra quando a Bradeco tiver
+ * código, que é segredo); o envio real (Brevo) entra quando a Cherry Beauty tiver
  * a conta dela, atrás desta mesma função.
  */
 export function criarEmailConsole() {

@@ -3,17 +3,13 @@
  * e /merchant/meta.xml. Preço e estoque são os do catálogo publicado.
  */
 import { obterCategoria, obterMarca, produtos } from "@/lib/catalogo/consultas";
-import { LOJA, LOJA_ID } from "@/lib/loja";
+import { LOJA } from "@/lib/loja";
+import { SITE_URL } from "@/lib/endereco";
+import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 import { parcelamento } from "@/lib/preco";
 
-const BASE =
-  LOJA_ID === "be2beauty"
-    ? "https://www.be2beauty.com.br"
-    : LOJA_ID === "pulse"
-      ? "https://www.beautynowstore.com.br/pulse"
-      : LOJA_ID === "bradeco"
-        ? "https://www.beautynowstore.com.br/bradeco"
-        : "https://www.beautynowstore.com.br";
+// endereço público da loja (lib/endereco.ts)
+const BASE = SITE_URL;
 
 const xml = (s: string) =>
   s
@@ -40,7 +36,8 @@ const gtinValido = (v: unknown) => typeof v === "string" && /^(\d{8}|\d{12,14})$
 const MARCAS_FORA_DO_FEED = new Set(["joico"]);   // K.Pro liberada na Meta (Mauricio, 29/11)
 
 export function feedProdutosXml(comPrecoFechado = false): string {
-  const itens = LOJA.precoFechado && !comPrecoFechado
+  // sem preço de varejo publicado o feed sai vazio (nunca o preço de distribuidora)
+  const itens = !PRECOS_PUBLICADOS || (LOJA.precoFechado && !comPrecoFechado)
     ? []
     : produtos.filter((p) => !MARCAS_FORA_DO_FEED.has(p.marca)).flatMap((p) => {
         const marca = obterMarca(p.marca)?.nome ?? p.marca;

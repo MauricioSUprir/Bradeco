@@ -82,7 +82,8 @@ const NEGOCIOS: Record<LojaId, Negocio> = {
     instagram: "https://www.instagram.com/pulse.beautystore/",
     site: "https://www.beautynowstore.com.br/pulse",
   },
-  bradeco: {
+  // quem vende é a Bradeco Distribuidora, com a marca Cherry Beauty
+  cherry: {
     nomeLegal: "Bradeco Distribuidora",
     email: "admbradeco@gmail.com",
     endereco: {
@@ -92,13 +93,13 @@ const NEGOCIOS: Record<LojaId, Negocio> = {
       uf: "SP",
       cep: "13289-010",
     },
-    regiao: "Ficamos em Vinhedo, SP, e atendemos todo o estado de São Paulo.",
+    regiao: "A Cherry Beauty é a loja online da Bradeco Distribuidora, de Vinhedo (SP).",
     horario: "Segunda a sexta, das 9h às 18h (sábado fechado)",
     promessaResposta: "Respondemos em até 1 dia útil.",
-    instagram: "https://www.instagram.com/bradecodistribuidora/",
     // endereço público (NEXT_PUBLIC_SITE_URL no build; domínio próprio a definir)
     site: SITE_URL,
   },
+
 };
 
 export const NEGOCIO: Negocio = NEGOCIOS[LOJA_ID];

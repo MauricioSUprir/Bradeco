@@ -16,6 +16,7 @@ import { aplicarAjustesProduto, lerAjustes, obterProdutoLocal } from "./ajustes"
 import { registrarSkusDoHub } from "./estoque-vivo";
 import { normalizar as normalizarBusca, pesquisar, type FonteBusca, type ResultadoBusca } from "./busca";
 import { LOJA, ajustarPrecoLoja } from "@/lib/loja";
+import { ehCategoriaML, normalizarCategorias } from "./categorias-ml";
 import { comBase } from "@/lib/caminho";
 import type { Categoria, CategoriaSlug, Marca, Necessidade, Produto } from "./tipos";
 
@@ -40,7 +41,7 @@ const CORES_DESENHO = {
   beautynow: { corA: "#4A2882", corB: "#B9A6E8" },
   be2beauty: { corA: "#13315C", corB: "#9DBCE3" },
   pulse: { corA: "#7A3A1B", corB: "#E3B79E" },
-  bradeco: { corA: "#8F4205", corB: "#F2C29C" },
+  cherry: { corA: "#8F1239", corB: "#F3DCE2" },
 } as const;
 // cada build é de uma loja só: o desenho sai na cor dela
 const VISUAL_PADRAO = { ...CORES_DESENHO[LOJA.id], forma: "frasco" } as const;
@@ -76,11 +77,16 @@ if (LOJA.multiplicadorPreco !== 1) {
   }
 }
 
+// categorias com o código do Mercado Livre viram a categoria certa da loja
+if (usaHub) {
+  for (const p of hub.produtos) p.categorias = normalizarCategorias(p.categorias) as CategoriaSlug[];
+}
+
 export const catalogoReal = usaHub;
 // o JSON traz a descrição no molde "Seleção de X com curadoria BeautyNow." —
 // a mesma frase em toda categoria, com o nome de outra loja. Aqui vira uma
 // linha curta e sem jargão, com o nome certo da casa
-const categorias: Categoria[] = (usaHub ? hub.categorias : categoriasDemo).map((c) => ({
+const categorias: Categoria[] = (usaHub ? hub.categorias : categoriasDemo).filter((c) => !ehCategoriaML(c.slug)).map((c) => ({
   ...c,
   descricao: c.descricao
     .replace(/^Seleção de (.+) com curadoria BeautyNow\.$/i, "Nossa seleção de $1.")

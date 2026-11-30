@@ -30,3 +30,9 @@ export function parcelamento(centavos: number): { vezes: number; valor: number }
 export function percentualDesconto(precoDe: number, precoPor: number): number {
   return Math.round(((precoDe - precoPor) / precoDe) * 100);
 }
+
+/**
+ * Meios de pagamento mostrados no rodapé. Vazio enquanto a Cherry Beauty não
+ * define o pagamento (o rodapé esconde o bloco): os da BeautyNow não valem aqui.
+ */
+export const MEIOS_PAGAMENTO: string[] = [];

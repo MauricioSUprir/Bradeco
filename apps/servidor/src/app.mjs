@@ -21,7 +21,7 @@ export function criarApp(deps = {}) {
 
   app.get("/saude", (_req, res) => {
     res.set("Cache-Control", "no-store");
-    res.json({ ok: true, servico: "bradeco", versao: config.versao ?? "dev" });
+    res.json({ ok: true, servico: "cherry-beauty", versao: config.versao ?? "dev" });
   });
 
   app.use(rotasAuth({ repo, email, config, agora }));

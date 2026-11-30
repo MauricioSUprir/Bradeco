@@ -352,7 +352,7 @@ export interface EnderecoPedido {
 export interface PedidoAdmin {
   numero: string;
   data: string;
-  loja: "beautynow" | "be2beauty" | "pulse" | "bradeco";
+  loja: "beautynow" | "be2beauty" | "pulse" | "cherry";
   clienteNome: string;
   clienteEmail: string;
   cpf: string;

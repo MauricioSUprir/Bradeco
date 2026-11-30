@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 import { categorias, marcas, necessidades, produtos } from "@/lib/catalogo/consultas";
 import { SITE_URL } from "@/lib/endereco";
 
-// endereço público da Bradeco (lib/endereco.ts)
+// endereço público da loja (lib/endereco.ts)
 const BASE = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {

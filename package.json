@@ -1,14 +1,16 @@
 {
-  "name": "bradeco",
+  "name": "cherry-beauty",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=@bradeco/site",
-    "build": "npm run build --workspace=@bradeco/site",
-    "start": "npm run start --workspace=@bradeco/site",
-    "typecheck": "npm run typecheck --workspace=@bradeco/site"
+    "dev": "npm run dev --workspace=@cherry-beauty/site",
+    "build": "npm run build --workspace=@cherry-beauty/site",
+    "start": "npm run start --workspace=@cherry-beauty/site",
+    "typecheck": "npm run typecheck --workspace=@cherry-beauty/site",
+    "build:previa": "npm run build:previa --workspace=@cherry-beauty/site",
+    "test": "npm test --workspace=@cherry-beauty/site && npm test --workspace=@cherry-beauty/servidor"
   }
 }

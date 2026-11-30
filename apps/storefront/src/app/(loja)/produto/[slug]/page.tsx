@@ -1,3 +1,5 @@
+import { LOJA } from "@/lib/loja";
+import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,7 +40,7 @@ export async function generateMetadata({
   // o Hub manda muitos produtos sem descrição: gera uma a partir do título e da marca
   const descricao =
     produto.descricao.trim() ||
-    `${produto.titulo}${marca?.nome ? ` ${marca.nome}` : ""}. Compre online com entrega rápida e atendimento de quem distribui cosméticos profissionais há 15 anos.`;
+    `${produto.titulo}${marca?.nome ? ` ${marca.nome}` : ""}. Original, direto da distribuidora, na ${LOJA.nome}.`;
   return {
     title: `${produto.titulo} | ${marca?.nome}`,
     description: descricao.slice(0, 160),
@@ -77,7 +79,8 @@ export default async function PaginaProduto({
     description: produto.descricao,
     brand: { "@type": "Brand", name: marca?.nome },
     sku: produto.variantes[0].sku,
-    offers: produto.variantes.map((v) => ({
+    // sem preço publicado, sem oferta: o Google não pode ver preço que a página não mostra
+    ...(PRECOS_PUBLICADOS && { offers: produto.variantes.map((v) => ({
       "@type": "Offer",
       // preço cheio (cartão), o mesmo do feed do Merchant: o Google reprova o
       // anúncio se a página e o feed divergem, e não aceita preço que depende
@@ -87,7 +90,7 @@ export default async function PaginaProduto({
       availability:
         v.estoque > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       sku: v.sku,
-    })),
+    })) }),
     ...(total > 0 && {
       aggregateRating: {
         "@type": "AggregateRating",
@@ -186,10 +189,7 @@ export default async function PaginaProduto({
                     <th scope="row" className="w-2/5 py-2 pr-4 text-left font-medium text-tinta">
                       {chave}
                     </th>
-                    {/* código (SKU, EAN, NCM) na fonte técnica do manual da marca */}
-                    <td className={`py-2 text-grafite ${/^(sku|ean|gtin|ncm|c[oó]digo)/i.test(chave) ? "dado-tecnico" : ""}`}>
-                      {valor}
-                    </td>
+                    <td className="py-2 text-grafite">{valor}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,0 +1,13 @@
+{
+  "name": "Cherry Beauty",
+  "short_name": "Cherry Beauty",
+  "description": "Beleza do seu jeito: maquiagem, cabelo e skincare das marcas que você ama.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF8F1",
+  "theme_color": "#8F1239",
+  "icons": [
+    { "src": "icone-cherry-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-cherry-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

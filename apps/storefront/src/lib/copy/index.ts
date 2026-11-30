@@ -21,7 +21,16 @@ const vantagensVarejo: Vantagem[] = [
   { destaque: "Brinde", texto: `nas compras acima de ${reais(FAIXA_BRINDE_CENTAVOS)}` },
   { destaque: `${MAX_PARCELAS}x`, texto: "sem juros no cartão" },
 ];
-/** loja com preço fechado até o CNPJ ser aprovado (hoje a Bradeco) */
+/**
+ * Cherry Beauty: só o que é verdade hoje. Pix com desconto, cupom, brinde e
+ * parcelas eram regras da BeautyNow; entram aqui quando a loja definir as
+ * dela (pagamento ainda a definir).
+ */
+const vantagensCherry: Vantagem[] = [
+  { destaque: "Beleza do seu jeito", texto: "maquiagem, cabelo e skincare das marcas que você ama" },
+  { destaque: "Originais", texto: "direto da distribuidora, com nota fiscal" },
+];
+/** loja com preço fechado até o CNPJ ser aprovado */
 const vantagensB2B: Vantagem[] = [
   { destaque: "CNPJ ou MEI", texto: "cadastre e veja os preços de distribuidora", link: "/profissional" },
   { destaque: "Na hora", texto: "liberação automática com CNPJ ativo" },
@@ -48,8 +57,8 @@ export const copy = {
   marca: {
     nome: LOJA.nome,
     slogan:
-      LOJA.id === "bradeco"
-        ? "Elo entre indústria e varejo."
+      LOJA.id === "cherry"
+        ? "Beleza do seu jeito."
         : LOJA.b2b
           ? "Only professional."
           : LOJA.id === "pulse"
@@ -57,21 +66,28 @@ export const copy = {
             : "Cosméticos profissionais, curadoria de verdade.",
   },
   header: {
-    busca: "Buscar produto, marca ou necessidade",
+    busca: "O que você procura?",
     buscar: "Buscar",
     minhaConta: "Minha conta",
     sacola: "Sacola",
     menu: "Menu",
     fecharMenu: "Fechar menu",
     anuncio:
-      LOJA.id === "bradeco"
-        ? "Distribuição para lojistas e profissionais em todo o estado de SP · Cadastre o CNPJ e libere os preços"
+      LOJA.id === "cherry"
+        ? "Beleza do seu jeito · Descubra sua próxima cor favorita"
         : profissionalAberta
           ? "Linhas profissionais para salões e studios · Compre com ou sem CNPJ"
           : LOJA.b2b
             ? "Site exclusivo para profissionais da beleza com CNPJ/MEI · Cadastre-se e libere os preços"
             : "Pix com 5% de desconto · Produtos 100% originais",
-    vantagens: profissionalAberta ? vantagensProfissional : LOJA.b2b ? vantagensB2B : vantagensVarejo,
+    vantagens:
+      LOJA.id === "cherry"
+        ? vantagensCherry
+        : profissionalAberta
+          ? vantagensProfissional
+          : LOJA.b2b
+            ? vantagensB2B
+            : vantagensVarejo,
     vantagensRotulo: "Vantagens da loja",
     atalhos: {
       rotulo: "Atalhos",
@@ -93,7 +109,7 @@ export const copy = {
     },
     destaques: {
       maisVendidos: "Mais vendidos",
-      marcasProfissionais: "Marcas Profissionais",
+      marcasProfissionais: LOJA.b2b ? "Marcas Profissionais" : "Marcas",
       liberarPrecos: profissionalAberta ? "Ver categorias" : "Liberar preços",
     },
   },
@@ -105,36 +121,21 @@ export const copy = {
     todasMarcas: "Ver todas as marcas",
     voltar: "Voltar",
   },
-  /** seletor das 3 versões de visual (só no build de comparação) */
-  visual: {
-    rotulo: "Comparar visual",
-    versao: (n: number) => `V${n}`,
-    nomes: { 1: "Modelo BeautyNow", 2: "Identidade Bradeco", 3: "Identidade do JSON" } as Record<number, string>,
-    aguardando: "aguardando o JSON",
-    atual: "versão aberta",
-  },
   home: {
-    /** capa da Bradeco (manual da marca: "Da marca à prateleira.") */
+    /** capa da Cherry Beauty (identidade da marca: "Beleza do seu jeito") */
     capa: {
-      titulo: "Da marca à prateleira.",
-      texto: "Distribuição, consultoria e representação de marcas de beleza em todo o estado de São Paulo.",
-      ctaCatalogo: "Ver catálogo",
-      ctaEquipe: "Falar com a equipe",
-      prateleira: "Alguns produtos do catálogo",
-      exploreTitulo: "Explore o catálogo",
-      categorias: [
-        { slug: "skincare", rotulo: "Pele" },
-        { slug: "maquiagem", rotulo: "Maquiagem" },
-        { slug: "cabelos", rotulo: "Cabelos" },
-      ],
-      produtosNaCategoria: (n: number) => `${n.toLocaleString("pt-BR")} produtos`,
+      titulo: "Beleza do seu jeito",
+      texto: "Descubra sua próxima cor favorita.",
+      ctaPrincipal: "Descobrir",
+      ctaSecundario: "Ver marcas",
+      vitrine: "Alguns produtos da loja",
     },
     /** H1 oculto da home (o hero é imagem) — por loja, para buscadores */
     h1PorLoja: {
       be2beauty: "Be2Beauty: cosméticos profissionais para salões, studios e revenda com CNPJ",
       beautynow: "BeautyNow: cosméticos profissionais com curadoria",
       pulse: "Pulse Beauty Store: beleza, bem-estar e performance",
-      bradeco: "Bradeco Distribuidora de cosméticos para varejo em SP",
+      cherry: "Cherry Beauty: maquiagem, cabelo e skincare do seu jeito",
     } as Record<string, string>,
     heroTitulo: "Seu cabelo, tratado como em salão.",
     heroTexto:
@@ -159,14 +160,14 @@ export const copy = {
     cases: LOJA.b2b ? "Quem compra com a gente" : "Quem já comprou aqui",
     casesUma: "avaliação",
     casesMuitas: "avaliações",
-    seloOriginal: "Distribuidor autorizado",
-    seloOriginalTexto: "Produto 100% original, direto do fabricante.",
-    seloEnvio: "Equipe comercial",
-    seloEnvioTexto: "Gente que conhece cada marca e monta o pedido com você.",
-    seloTroca: "Preço de distribuidora",
-    seloTrocaTexto: "Tabela exclusiva para CNPJ e MEI aprovados.",
-    seloPix: "Todo o estado de SP",
-    seloPixTexto: "Distribuição e representação de marcas em todo o estado.",
+    seloOriginal: "Produtos originais",
+    seloOriginalTexto: "Direto da distribuidora, com nota fiscal.",
+    seloEnvio: "Atendimento de verdade",
+    seloEnvioTexto: "Gente que conhece cada produto para tirar suas dúvidas.",
+    seloTroca: "Compra segura",
+    seloTrocaTexto: "Seus dados protegidos, como pede a LGPD.",
+    seloPix: "Marcas que você ama",
+    seloPixTexto: "Maquiagem, cabelo e skincare num só lugar.",
     newsletterTitulo: "Receba ofertas e novidades por e-mail",
     newsletterTexto: "Sem spam. Só lançamento, reposição e conteúdo que ajuda.",
     newsletterPlaceholder: "seu@email.com",
@@ -189,7 +190,10 @@ export const copy = {
       cadastroCnpj: "Cadastre seu CNPJ",
       categorias: "Todas as categorias",
       pedidos: "Meus pedidos",
-      marcas: "Marcas profissionais",
+      marcas: "Marcas",
+      maquiagem: "Maquiagem",
+      cabelos: "Cabelos",
+      skincare: "Skincare",
       whatsapp: "Fale no WhatsApp",
       atendimento: "Atendimento",
     },
@@ -209,6 +213,14 @@ export const copy = {
           cta: "Liberar preços",
           link: "/profissional",
         }
+      : LOJA.id === "cherry"
+      ? {
+          sobretitulo: "Para você",
+          titulo: "Sua próxima cor favorita",
+          texto: "Batons, bases, paletas e tudo para a make do dia a dia.",
+          cta: "Ver maquiagem",
+          link: "/categoria/maquiagem",
+        }
       : {
           sobretitulo: "Presente da casa",
           titulo: `Brinde nas compras acima de ${reais(FAIXA_BRINDE_CENTAVOS)}`,
@@ -222,6 +234,13 @@ export const copy = {
           texto: "NF-e em todo pedido, estoque real e entrega rápida para quem trabalha com beleza.",
           cta: "Saiba mais",
           link: "/profissional",
+        }
+      : LOJA.id === "cherry"
+      ? {
+          titulo: "Beleza do seu jeito",
+          texto: "Maquiagem, cabelo e skincare das marcas que a gente distribui, agora direto para você.",
+          cta: "Conheça",
+          link: "/institucional/quem-somos",
         }
       : {
           titulo: "Linha de salão",
@@ -303,9 +322,9 @@ export const copy = {
     quemViuTambemViu: "Quem viu também viu",
     ultimasUnidades: (n: number) => `Últimas ${n} unidades`,
     emEstoque: "Em estoque",
-    distribuidorAutorizado: "Distribuidor autorizado",
-    trocaFacil: "Preço de distribuidora",
-    envioRapido: "Equipe comercial em SP",
+    distribuidorAutorizado: "Produtos originais",
+    trocaFacil: "Nota fiscal em toda compra",
+    envioRapido: "Compra segura",
     compraVerificada: "Compra verificada",
     de: "de",
     noPix: "no Pix",
@@ -517,6 +536,7 @@ export const copy = {
     seguranca: "Segurança",
     quemSomos: "Quem somos",
     trocasDevolucoes: "Trocas e devoluções",
+    meiosAceitos: "Meios de pagamento aceitos",
     politicaPrivacidade: "Política de privacidade",
     termosUso: "Termos de uso",
     politicaEntrega: "Política de entrega",
@@ -526,15 +546,15 @@ export const copy = {
     rastrearPedido: "Rastrear pedido",
     programaAfiliados: "Seja um afiliado",
     cnpj:
-      LOJA.id === "bradeco"
-        ? "Bradeco Distribuidora · Distribuição, consultoria e representação · Exclusivo para CNPJ"
+      LOJA.id === "cherry"
+        ? "Cherry Beauty é uma marca da Bradeco Distribuidora"
         : profissionalAberta
           ? "Be2Beauty · Only Professional"
           : LOJA.b2b
             ? "Be2Beauty · Only Professional · Exclusivo para CNPJ/MEI"
             : "BeautyNow Cosméticos · CNPJ 52.286.975/0001-21",
     endereco:
-      LOJA.id === "bradeco"
+      LOJA.id === "cherry"
         ? "Av. Rosa Zanetti Ferragut, 195 · Pinheirinho, Vinhedo/SP · admbradeco@gmail.com"
         : "Rio de Janeiro, RJ · Atendimento: (21) 99732-2464",
     direitos: `© ${new Date().getFullYear()} ${LOJA.nome}. Todos os direitos reservados.`,
@@ -573,20 +593,20 @@ export const copy = {
       },
     },
   },
+  /** loja de varejo antes de o preço entrar no ar (lib/catalogo/politica-preco.ts) */
+  preco: {
+    emBreve: "Preço em breve",
+    emBreveTexto: "A loja está chegando: os preços e a compra entram no ar nos próximos dias.",
+  },
   b2b: {
-    precoFechado: LOJA.id === "bradeco" ? "Preço de distribuidora" : "Preço para profissionais",
+    precoFechado: "Preço para profissionais",
     liberarPrecos: "Cadastre seu CNPJ para ver os preços",
     aguardandoAprovacao:
       "Cadastro em análise. Isso acontece quando o CNPJ não está como ativo na Receita — avisamos por e-mail assim que liberar",
-    recusado:
-      LOJA.id === "bradeco"
-        ? "Cadastro não aprovado. Fale com a gente: admbradeco@gmail.com"
-        : "Cadastro não aprovado. Fale com a gente: (21) 99732-2464",
-    paginaTitulo: LOJA.id === "bradeco" ? "Cadastro de lojista" : "Cadastro profissional",
+    recusado: "Cadastro não aprovado. Fale com a gente: admbradeco@gmail.com",
+    paginaTitulo: "Cadastro profissional",
     paginaTexto:
-      LOJA.id === "bradeco"
-        ? "A Bradeco Distribuidora atende lojistas, farmácias, salões e redes em todo o estado de São Paulo. Informe o CNPJ da sua empresa: a gente confere na Receita Federal e, estando ativo, os preços de distribuidora e a compra liberam na hora."
-        : profissionalAberta
+      profissionalAberta
           ? "A Be2Beauty é feita para quem trabalha com beleza. Cadastre o CNPJ do seu salão, studio, clínica ou loja: a gente confere na Receita Federal e, estando ativo, o cadastro profissional fica valendo na hora para você receber as condições exclusivas."
           : "A Be2Beauty vende exclusivamente para profissionais e lojistas. Informe o CNPJ do seu salão, clínica ou loja: a gente confere na Receita Federal e, estando ativo, os preços e a compra liberam na hora.",
     cnpj: "CNPJ",
@@ -609,7 +629,7 @@ export const copy = {
     verificarNovamente: "Verificar novamente",
     trocarCnpj: "Cadastrar outro CNPJ",
     admin: {
-      titulo: LOJA.id === "bradeco" ? "Lojistas (B2B)" : "Profissionais (B2B)",
+      titulo: "Profissionais (B2B)",
       texto: profissionalAberta
         ? `Cadastros com CNPJ do site ${LOJA.nome}. Aprovar marca o cliente como profissional, para receber as condições exclusivas (cupons).`
         : `Cadastros com CNPJ do site ${LOJA.nome}. Aprovar libera os preços para o cliente.`,

@@ -27,6 +27,12 @@ const quemSomos = LOJA.b2b && !LOJA.precoFechado
       "Atendemos salões, clínicas, farmácias, lojas e redes: catálogo aberto para consulta, preço de distribuidor liberado assim que o CNPJ é aprovado, e nota fiscal em toda venda.",
       "Trabalhamos apenas com marcas das quais somos distribuidores autorizados: o produto sai do fabricante e chega no seu estoque sem passar por atravessador.",
     ]
+  : LOJA.id === "cherry"
+  ? [
+      `A ${LOJA.nome} é a loja online da Bradeco Distribuidora, de Vinhedo (SP), para quem quer comprar maquiagem, cabelo e skincare direto de quem distribui as marcas.`,
+      "Cada produto vem da distribuidora, com garantia de originalidade e nota fiscal.",
+      "Beleza do seu jeito: a ideia é você encontrar a sua próxima cor favorita sem complicação, com gente de verdade para tirar as dúvidas.",
+    ]
   : [
       `A ${LOJA.nome} nasceu de uma operação com 15 anos de mercado na distribuição de cosméticos profissionais. Depois de mais de uma década abastecendo salões e profissionais de beleza, trouxemos a mesma curadoria para quem cuida do cabelo e da pele em casa.`,
       "Trabalhamos apenas com marcas que conhecemos de perto, como distribuidores autorizados: cada produto vem direto do fabricante, com garantia de originalidade e nota fiscal.",

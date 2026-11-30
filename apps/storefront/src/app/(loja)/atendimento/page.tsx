@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /** As respostas mudam conforme a loja: varejo fala de Pix e troca, a loja
  *  profissional aberta (Be2Beauty) fala de cadastro de CNPJ, e a de preço
- *  fechado (Bradeco) fala de tabela liberada. */
+ *  fechado fala de tabela liberada. */
 const faq: Array<{ pergunta: string; resposta: string }> = LOJA.b2b && !LOJA.precoFechado
   ? [
       {

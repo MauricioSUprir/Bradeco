@@ -17,7 +17,7 @@ test("/saude responde e não expõe cabeçalho do Express", async () => {
     const r = await fetch(`${base}/saude`);
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("x-powered-by"), null);
-    assert.deepEqual(await r.json(), { ok: true, servico: "bradeco", versao: "teste" });
+    assert.deepEqual(await r.json(), { ok: true, servico: "cherry-beauty", versao: "teste" });
   });
 });
 

@@ -13,4 +13,7 @@ scripts/.cache/
 .env
 .env.*
 !.env.example
-dist-visuais/
+
+# custo dos produtos (tirado do Hub) nunca entra no repositório público
+custos*.json
+*.custos.json

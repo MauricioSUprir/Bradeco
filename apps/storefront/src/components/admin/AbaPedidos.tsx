@@ -258,9 +258,9 @@ function PedidoLinha({
               Pulse
             </span>
           )}
-          {p.loja === "bradeco" && (
-            <span className="mt-1 block w-fit rounded-[4px] bg-[#FFF1E6] px-1.5 py-0.5 text-[0.6875rem] font-semibold text-[#CF6317]">
-              Bradeco
+          {p.loja === "cherry" && (
+            <span className="mt-1 block w-fit rounded-[4px] bg-[#F3DCE2] px-1.5 py-0.5 text-[0.6875rem] font-semibold text-[#8F1239]">
+              Cherry Beauty
             </span>
           )}
         </td>

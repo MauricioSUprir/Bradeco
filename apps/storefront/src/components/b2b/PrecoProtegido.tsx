@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Gate de preço da Be2Beauty — mostra o conteúdo (preço/compra) só quando o
- * CNPJ do navegador está aprovado. No lugar do preço aparece o convite para
+ * Gate de preço — mostra o conteúdo (preço/compra) só quando pode: na
+ * Cherry Beauty (varejo), quando o preço de varejo já foi publicado; nas
+ * lojas de preço fechado, quando o CNPJ do navegador está aprovado. No lugar do preço aparece o convite para
  * o cadastro profissional. No BeautyNow `liberado` é sempre true e o gate
  * é transparente.
  *
@@ -13,6 +14,7 @@
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useB2B } from "@/lib/b2b/contexto";
+import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 
 export function PrecoProtegido({
   children,
@@ -29,6 +31,18 @@ export function PrecoProtegido({
   const { liberado, status } = useB2B();
   if (liberado) return <>{children}</>;
   if (oculto) return null;
+
+  // loja de varejo ainda sem preço publicado (aguardando o custo do Hub)
+  if (!PRECOS_PUBLICADOS) {
+    return comLink ? (
+      <div className="rounded-[8px] bg-roxo-claro p-4">
+        <p className="text-[0.9375rem] font-semibold text-roxo">{copy.preco.emBreve}</p>
+        <p className="mt-1 text-[0.875rem] text-grafite">{copy.preco.emBreveTexto}</p>
+      </div>
+    ) : (
+      <p className={`font-medium text-roxo ${compacto ? "text-[0.8125rem]" : "text-[0.9375rem]"}`}>{copy.preco.emBreve}</p>
+    );
+  }
 
   const texto =
     status === "pendente"

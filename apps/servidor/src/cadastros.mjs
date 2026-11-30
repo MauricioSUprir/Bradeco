@@ -88,11 +88,11 @@ export function rotasCadastros({ repo, email, config, agora, receita }) {
     await email
       .enviar({
         para: c.email,
-        assunto: c.status === "aprovado" ? "Cadastro aprovado na Bradeco" : "Cadastro Bradeco: precisamos de ajustes",
+        assunto: c.status === "aprovado" ? "Cadastro aprovado na Cherry Beauty" : "Cadastro Cherry Beauty: precisamos de ajustes",
         texto:
           c.status === "aprovado"
             ? "Seu cadastro foi aprovado. Entre na loja com o seu e-mail para ver os preços de distribuidora e fazer pedidos."
-            : `Não conseguimos aprovar seu cadastro agora. Motivo: ${motivo}. Responda este e-mail ou fale com a Bradeco.`,
+            : `Não conseguimos aprovar seu cadastro agora. Motivo: ${motivo}. Responda este e-mail ou fale com a Cherry Beauty.`,
       })
       .catch(() => undefined);
     res.json({ ok: true, cadastro: c });

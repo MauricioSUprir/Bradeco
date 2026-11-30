@@ -32,8 +32,8 @@
   /* fundo do campo de busca (design system: #F2F2F2) */
   --color-campo: #F2F2F2;
   --color-estrela: #FF9700;
-  --font-titulo: var(--font-barlow), Arial, sans-serif;
-  --font-texto: var(--font-barlow), Arial, sans-serif;
+  --font-titulo: var(--font-fraunces), Georgia, serif;
+  --font-texto: var(--font-lexend), Arial, sans-serif;
   /* raios do doc: selo/botão 4, card/busca/banner 8, pílula 40 */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -44,165 +44,70 @@
 }
 
 /*
- * Identidade BRADECO (manual da marca em docs/identidade):
- * preto #000000, laranja #FF761C, branco e off-white #F3F3F1.
- * Fontes: Unbounded Medium (títulos), Barlow (texto e botões) e
- * IBM Plex Mono Medium (dado técnico: SKU, ml, unidades por caixa).
+ * Identidade CHERRY BEAUTY (peça de identidade enviada pela loja, 30/11/2026):
+ * vinho #8F1239, creme #FFF8F1, rosa #F3DCE2 e marrom #302426.
+ * Fontes: Fraunces (serifa forte) nos títulos e Lexend no texto e nos botões.
  *
- * Contraste: o laranja da marca marca 2,7 contra o branco, então ele nunca é
- * texto em fundo claro nem fundo de texto branco. Ficou assim:
- * - botão laranja vivo com texto PRETO (7,9 de contraste);
- * - texto, borda e link em fundo claro num laranja mais fundo (#B4540A, 5,0);
- * - no preto do topo e do rodapé o laranja vivo volta a ser texto (7,9).
+ * Contraste (WCAG AA): o vinho passa como texto e como fundo de texto branco
+ * em todo lugar (9,1 no branco, 8,7 no creme, 7,0 no rosa); o texto corrido
+ * é o marrom (14 no creme). O cinza de apoio foi escurecido para passar nas
+ * superfícies (5,2).
  *
  * As utilities do Tailwind 4 compilam para var(--color-*): basta redefinir as
  * variáveis aqui. Os nomes (roxo, violeta) vêm do modelo da BeautyNow e
  * querem dizer "cor principal" e "cor de link".
  */
 :root {
-  --gradiente-marca: linear-gradient(90deg, #b4540a, #8f4205);
-  --laranja-marca: #ff761c;
-  --laranja-marca-escuro: #e8650f;
-  --cor-assinatura: #ff761c;
+  --gradiente-marca: linear-gradient(90deg, #8f1239, #6e0d2b);
 
-  --color-roxo: #b4540a;
-  --color-roxo-escuro: #8f4205;
-  --color-roxo-claro: #fff1e6;
-  --color-violeta: #a8500a;
-  --color-violeta-claro: #ffe7d4;
-  --color-oferta: #8f4205;
-  --color-tinta: #000000;
-  --color-grafite: #45474d;
-  --color-cinza: #6a6c72;
-  --color-superficie: #f3f3f1;
-  --color-linha: #e3e3df;
-  --color-campo: #f3f3f1;
-  --bn-roxo: #b4540a;
-  --bn-roxo-escuro: #8f4205;
-  --bn-roxo-claro: #fff1e6;
-  --bn-violeta: #a8500a;
-  --bn-violeta-claro: #ffe7d4;
-  --bn-oferta: #8f4205;
-  --bn-tinta: #000000;
-  --bn-grafite: #45474d;
-  --bn-cinza: #6a6c72;
-  --bn-superficie: #f3f3f1;
-  --bn-linha: #e3e3df;
+  --color-roxo: #8f1239;
+  --color-roxo-escuro: #6e0d2b;
+  --color-roxo-claro: #f3dce2;
+  --color-violeta: #8f1239;
+  --color-violeta-claro: #fbeff2;
+  --color-oferta: #8f1239;
+  --color-tinta: #302426;
+  --color-grafite: #5c4a4e;
+  --color-cinza: #6f5f62;
+  --color-superficie: #f9eee9;
+  --color-linha: #ede0da;
+  --color-campo: #ffffff;
+  --color-selo: #f3dce2;
+  --bn-roxo: #8f1239;
+  --bn-roxo-escuro: #6e0d2b;
+  --bn-roxo-claro: #f3dce2;
+  --bn-violeta: #8f1239;
+  --bn-violeta-claro: #fbeff2;
+  --bn-oferta: #8f1239;
+  --bn-tinta: #302426;
+  --bn-grafite: #5c4a4e;
+  --bn-cinza: #6f5f62;
+  --bn-superficie: #f9eee9;
+  --bn-linha: #ede0da;
+  /* fundo da página: o creme da marca (cards e campos seguem brancos) */
+  --bn-branco: #fff8f1;
 
-  --fonte-texto: var(--font-barlow), Arial, sans-serif;
-  --font-texto: var(--font-barlow), Arial, sans-serif;
-  --fonte-titulo: var(--font-barlow), Arial, sans-serif;
-  --font-titulo: var(--font-barlow), Arial, sans-serif;
-  --fonte-numero: var(--font-barlow), Arial, sans-serif;
-  --fonte-tecnica: var(--font-plexmono), ui-monospace, monospace;
-}
-
-/* botão na cor da marca: laranja vivo com texto preto (vale nas 3 versões) */
-.bg-roxo {
-  background-color: var(--laranja-marca);
-  color: #000;
-}
-@media (hover: hover) {
-  .hover\:bg-roxo-escuro:hover,
-  .bg-roxo.hover\:bg-roxo-escuro:hover {
-    background-color: var(--laranja-marca-escuro);
-    color: #000;
-  }
-}
-/* botão desligado volta ao cinza (a regra acima venceria o disabled:) */
-.disabled\:bg-cinza:disabled {
-  background-color: var(--color-cinza);
-  color: #fff;
-}
-/* ícone ou texto branco dentro do botão laranja acompanha o preto */
-.bg-roxo .text-white,
-.bg-roxo svg {
-  color: #000;
+  --fonte-texto: var(--font-lexend), Arial, sans-serif;
+  --font-texto: var(--font-lexend), Arial, sans-serif;
+  --fonte-titulo: var(--font-fraunces), Georgia, serif;
+  --font-titulo: var(--font-fraunces), Georgia, serif;
+  --fonte-numero: var(--font-lexend), Arial, sans-serif;
 }
 
-/* dado técnico (SKU, volume, unidades por caixa), como no catálogo impresso */
-.dado-tecnico {
-  font-family: var(--fonte-tecnica);
-  font-weight: 500;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+/* títulos na serifa da marca: pesada e bem fechada, como "Beleza do seu jeito" */
+.font-titulo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-/* ---------------------------------------------------------------------------
- * V1 — o modelo da BeautyNow (topo branco, pílulas, cards de 8px) só com as
- * cores e a fonte de texto da Bradeco. Nada a sobrescrever além das cores.
- * ------------------------------------------------------------------------ */
-
-/* ---------------------------------------------------------------------------
- * V2 (e V3 até o JSON chegar) — identidade própria, como as aplicações do
- * manual: topo e rodapé pretos, títulos em Unbounded, superfícies off-white,
- * faixa diagonal laranja.
- * ------------------------------------------------------------------------ */
-html[data-visual="2"],
-html[data-visual="3"] {
-  --fonte-titulo: var(--font-unbounded), Arial, sans-serif;
-  --font-titulo: var(--font-unbounded), Arial, sans-serif;
+/* topo no creme da marca (o modelo da BeautyNow pinta de branco) */
+header.bg-white {
+  background-color: #fff8f1;
 }
 
-html[data-visual="2"] .font-titulo,
-html[data-visual="3"] .font-titulo {
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-/* topo e rodapé pretos, com o laranja vivo nos acentos */
-html[data-visual="2"] header,
-html[data-visual="2"] footer,
-html[data-visual="3"] header,
-html[data-visual="3"] footer,
-.area-escura {
-  background: #000;
-  border-color: #262626;
-  --color-tinta: #ffffff;
-  --bn-tinta: #ffffff;
-  --color-grafite: #d4d4d2;
-  --bn-grafite: #d4d4d2;
-  --color-cinza: #a3a3a0;
-  --bn-cinza: #a3a3a0;
-  --color-superficie: #141414;
-  --bn-superficie: #141414;
-  --color-linha: #262626;
-  --bn-linha: #262626;
-  --color-campo: #1a1a1a;
-  --color-roxo: #ff761c;
-  --bn-roxo: #ff761c;
-  --color-roxo-escuro: #ff8a3d;
-  --bn-roxo-escuro: #ff8a3d;
-  --color-roxo-claro: #2b1a0d;
-  --bn-roxo-claro: #2b1a0d;
-  --color-violeta: #ff8a3d;
-  --bn-violeta: #ff8a3d;
-  --color-violeta-claro: #2b1a0d;
-  --bn-violeta-claro: #2b1a0d;
-}
-
-/* faixa do topo em laranja com texto preto; barra de atalhos no preto */
-html[data-visual="2"] .faixa-vantagens,
-html[data-visual="3"] .faixa-vantagens {
-  background: var(--laranja-marca);
-  border-color: var(--laranja-marca);
-}
-html[data-visual="2"] .faixa-vantagens .texto-gradiente,
-html[data-visual="3"] .faixa-vantagens .texto-gradiente {
-  background-image: none;
-  color: #000;
-}
-html[data-visual="2"] .barra-atalhos,
-html[data-visual="3"] .barra-atalhos {
-  background: #0d0d0d;
-  border-color: #262626;
-  --color-grafite: #d4d4d2;
-  --color-roxo: #ff8a3d;
-}
-
-html[data-visual="2"] header .bg-white,
-html[data-visual="3"] header .bg-white {
-  background: #141414;
+/* cantos mais macios, como os cards e o botão da identidade */
+.rounded-\[8px\] {
+  border-radius: 14px;
 }
 
 html {
@@ -679,41 +584,4 @@ body {
   outline: 2px solid var(--color-violeta);
   outline-offset: 5px;
   border-radius: 14px;
-}
-
-/* capa da V2: a prateleira fica num fundo off-white recortado em diagonal,
-   com a faixa laranja da identidade na borda (como a aplicação web do manual).
-   O fundo sai do bloco da prateleira e vaza até a borda da capa, que corta. */
-.capa-prateleira {
-  position: relative;
-  isolation: isolate;
-}
-.capa-prateleira::before,
-.capa-prateleira::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  /* celular: a prateleira vem embaixo do texto, de ponta a ponta */
-  inset: -32px -16px -40px -16px;
-}
-.capa-prateleira::before {
-  background: var(--laranja-marca);
-  clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%);
-}
-.capa-prateleira::after {
-  background: #f3f3f1;
-  clip-path: polygon(0 calc(10% + 10px), 100% 10px, 100% 100%, 0 100%);
-}
-@media (min-width: 768px) {
-  .capa-prateleira::before,
-  .capa-prateleira::after {
-    /* desktop: do topo ao pé da capa e até a borda direita da tela */
-    inset: -56px -50vw -56px -24px;
-  }
-  .capa-prateleira::before {
-    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .capa-prateleira::after {
-    clip-path: polygon(calc(12% + 16px) 0, 100% 0, 100% 100%, 16px 100%);
-  }
 }

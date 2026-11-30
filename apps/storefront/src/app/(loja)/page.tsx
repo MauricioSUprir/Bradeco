@@ -24,9 +24,7 @@ import { MiniProduto } from "@/components/home/MiniProduto";
 import { TituloSecao } from "@/components/home/TituloSecao";
 import { IconeAtalho, type NomeIcone } from "@/components/home/IconesAtalho";
 import { DESTAQUE_HOME } from "@/lib/destaque-home";
-import { CapaBradeco } from "@/components/home/CapaBradeco";
-import { ExploreCatalogo, type CardCategoria } from "@/components/home/ExploreCatalogo";
-import { IDENTIDADE_PROPRIA } from "@/lib/visual";
+import { CapaLoja } from "@/components/home/CapaLoja";
 
 // URL canônica da home (cada loja já tem o próprio domínio no metadataBase)
 export const metadata: Metadata = { alternates: { canonical: "./" } };
@@ -113,7 +111,7 @@ export default function Home() {
   const vendidos = maisVendidos().filter(vitrinavel);
   const campanha = vendidos.length >= 4 ? vendidos : (categoriasCheias[0]?.lista ?? produtos);
   const linkCategoriaCampea = categoriasCheias[0] ? `/categoria/${categoriasCheias[0].slug}` : "/busca?q=mais+vendidos";
-  const linkCampanha = LOJA.b2b ? t.campanha.link : linkCategoriaCampea;
+  const linkCampanha = t.campanha.link;
 
   // ---- prateleiras por categoria (as que não foram para o banner lateral)
   const prateleiras = categoriasCheias.slice(vendidos.length >= 4 ? 0 : 1, (vendidos.length >= 4 ? 0 : 1) + 3);
@@ -131,34 +129,37 @@ export default function Home() {
 
   const destaque = produtosDoDestaque();
 
-  const atalhos: { rotulo: string; href: string; icone: NomeIcone; externo?: boolean }[] = [
-    { rotulo: t.atalhos.maisVendidos, href: "/busca?q=mais+vendidos", icone: "estrela" },
-    LOJA.b2b
-      ? { rotulo: t.atalhos.cadastroCnpj, href: "/profissional", icone: "predio" }
-      : { rotulo: t.atalhos.cupom, href: "/conta/criar", icone: "cupom" },
-    { rotulo: t.atalhos.categorias, href: "/categorias", icone: "presente" },
-    { rotulo: t.atalhos.pedidos, href: "/conta#pedidos", icone: "cupom" },
-    { rotulo: t.atalhos.marcas, href: "/marcas", icone: "selo" },
-    NEGOCIO.whatsapp
-      ? { rotulo: t.atalhos.whatsapp, href: linkWhatsapp(NEGOCIO.whatsapp), icone: "conversa", externo: true }
-      : { rotulo: t.atalhos.atendimento, href: "/atendimento", icone: "conversa" },
-  ];
+  const atalhos: { rotulo: string; href: string; icone: NomeIcone; externo?: boolean }[] = LOJA.b2b
+    ? [
+        { rotulo: t.atalhos.maisVendidos, href: "/busca?q=mais+vendidos", icone: "estrela" },
+        { rotulo: t.atalhos.cadastroCnpj, href: "/profissional", icone: "predio" },
+        { rotulo: t.atalhos.categorias, href: "/categorias", icone: "presente" },
+        { rotulo: t.atalhos.pedidos, href: "/conta#pedidos", icone: "cupom" },
+        { rotulo: t.atalhos.marcas, href: "/marcas", icone: "selo" },
+        { rotulo: t.atalhos.atendimento, href: "/atendimento", icone: "conversa" },
+      ]
+    : [
+        // varejo: só caminhos da loja (cupom, brinde e Pix eram regras da BeautyNow)
+        { rotulo: t.atalhos.maisVendidos, href: "/busca?q=mais+vendidos", icone: "estrela" },
+        { rotulo: t.atalhos.maquiagem, href: "/categoria/maquiagem", icone: "presente" },
+        { rotulo: t.atalhos.cabelos, href: "/categoria/cabelos", icone: "pessoas" },
+        { rotulo: t.atalhos.skincare, href: "/categoria/skincare", icone: "selo" },
+        { rotulo: t.atalhos.pedidos, href: "/conta#pedidos", icone: "cupom" },
+        NEGOCIO.whatsapp
+          ? { rotulo: t.atalhos.whatsapp, href: linkWhatsapp(NEGOCIO.whatsapp), icone: "conversa", externo: true }
+          : { rotulo: t.atalhos.atendimento, href: "/atendimento", icone: "conversa" },
+      ];
 
-  // ---- capa: a prateleira mistura as categorias do "Explore o catálogo"
-  const cardsExplore: CardCategoria[] = t.capa.categorias
-    .map((c) => {
-      const lista = produtosPorCategoria(c.slug as CategoriaSlug).filter(vitrinavel);
-      return { ...c, total: lista.length, fotos: variados(lista, 3) };
-    })
-    .filter((c) => c.total > 0);
-  const fotosCapa = [0, 1].flatMap((i) => cardsExplore.map((c) => c.fotos[i]).filter((p): p is Produto => Boolean(p)));
-  const fotosCapaCompletas = fotosCapa.length >= 6 ? fotosCapa : variados(produtos, 6);
+
+  // ---- capa: maquiagem na frente (batom, gloss, base), como a peça da marca
+  const make = produtosPorCategoria("maquiagem" as CategoriaSlug).filter(vitrinavel);
+  const bocas = make.filter((p) => /batom|lip|gloss|labial/i.test(p.titulo));
+  const fotosCapa = variados([...bocas, ...make], 4);
 
   return (
     <>
       {/* 1. Capa com o mote da marca (o H1 da home está nela) */}
-      <CapaBradeco produtos={fotosCapaCompletas} variante={IDENTIDADE_PROPRIA ? "escura" : "clara"} />
-      {IDENTIDADE_PROPRIA && <ExploreCatalogo cards={cardsExplore} />}
+      <CapaLoja produtos={fotosCapa.length >= 4 ? fotosCapa : variados(produtos, 4)} />
       {/* banners do lojista (troca a cada 20s), quando houver */}
       <CarrosselBanners />
 

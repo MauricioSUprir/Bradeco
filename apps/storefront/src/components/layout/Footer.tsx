@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { copy } from "@/lib/copy";
+import { MEIOS_PAGAMENTO } from "@/lib/preco";
 import { Logo } from "./Logo";
 import { NEGOCIO, enderecoEmLinha, linkWhatsapp } from "@/lib/negocio";
 import { BotaoPreferenciasCookies } from "@/components/rastreio/AvisoCookies";
@@ -68,20 +69,24 @@ export function Footer() {
         </nav>
 
         <div>
+          {MEIOS_PAGAMENTO.length > 0 && (
+            <>
+              <p className="mb-3 text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
+                {copy.rodape.pagamento}
+              </p>
+              <ul className="mb-5 flex flex-wrap gap-2" aria-label={copy.rodape.meiosAceitos}>
+                {MEIOS_PAGAMENTO.map((meio) => (
+                  <li
+                    key={meio}
+                    className="rounded-[4px] border border-linha bg-superficie px-2.5 py-1 text-[0.75rem] font-medium text-grafite"
+                  >
+                    {meio}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <p className="text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
-            {copy.rodape.pagamento}
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Meios de pagamento aceitos">
-            {["Pix", "Visa", "Master", "Elo", "Boleto"].map((meio) => (
-              <li
-                key={meio}
-                className="rounded-[4px] border border-linha bg-superficie px-2.5 py-1 text-[0.75rem] font-medium text-grafite"
-              >
-                {meio}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
             {copy.rodape.seguranca}
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">

@@ -18,7 +18,7 @@ import { enviarAMeta } from "./meta";
 import { contar } from "./contador";
 
 // sem chave padrão: a que vinha aqui era do projeto da BeautyNow, que agora é
-// da agência. A Bradeco liga o PostHog quando tiver o projeto próprio.
+// da agência. A Cherry Beauty liga o PostHog quando tiver o projeto próprio.
 const CHAVE_PUBLICA = process.env.NEXT_PUBLIC_POSTHOG_KEY || "";
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 

@@ -2,7 +2,7 @@
 
 /**
  * Estado do cadastro profissional (CNPJ). Nas lojas com preço fechado
- * (LOJA.precoFechado, hoje a Bradeco) o preço só aparece com o CNPJ aprovado;
+ * (LOJA.precoFechado; a Cherry Beauty é varejo, então tudo liberado) o preço só aparece com o CNPJ aprovado;
  * na Be2Beauty, aberta a todos desde 16/10, o cadastro segue para o
  * profissional receber as condições exclusivas.
  *
@@ -13,6 +13,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { LOJA } from "@/lib/loja";
+import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 import { consultarStatusB2B, type StatusB2B } from "@/lib/servidor";
 
 const CHAVE_CNPJ = "b2b-cnpj";
@@ -33,7 +34,7 @@ interface ContextoB2B {
 }
 
 const Contexto = createContext<ContextoB2B>({
-  liberado: !LOJA.precoFechado,
+  liberado: PRECOS_PUBLICADOS && !LOJA.precoFechado,
   status: null,
   cnpj: null,
   registrar: () => {},
@@ -88,7 +89,8 @@ export function B2BProvider({ children }: { children: React.ReactNode }) {
   return (
     <Contexto.Provider
       value={{
-        liberado: !LOJA.precoFechado || status === "aprovado",
+        // sem preço publicado (aguardando o custo) ninguém vê preço nem compra
+        liberado: PRECOS_PUBLICADOS && (!LOJA.precoFechado || status === "aprovado"),
         status,
         cnpj,
         registrar,

@@ -9,7 +9,7 @@ function montar({ receita } = {}) {
   const email = criarEmailConsole();
   const repo = criarRepositorioMemoria();
   const app = criarApp({
-    config: { adminEmails: ["equipe@bradeco.test"] },
+    config: { adminEmails: ["equipe@cherry.test"] },
     repo,
     email,
     agora: () => t,
@@ -113,7 +113,7 @@ test("admin aprova; cliente comum não acessa a área da equipe; CNPJ repetido v
     const r2 = await m.chamar("POST", "/cadastro", dados, t2);
     assert.equal(r2.status, 201, "não revela que o CNPJ já tem cadastro");
     assert.equal((await m.chamar("GET", "/admin/cadastros", null, t1)).status, 403);
-    const adm = await m.entrar("equipe@bradeco.test");
+    const adm = await m.entrar("equipe@cherry.test");
     const lista = (await m.chamar("GET", "/admin/cadastros?status=em_analise", null, adm)).corpo.cadastros;
     assert.equal(lista.length, 2);
     const dois = lista.find((c) => c.email === "dois@loja.test");

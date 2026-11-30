@@ -11,10 +11,12 @@
  * preço do Hub (o ×1,7 anterior ficava acima dos concorrentes).
  */
 
-export type LojaId = "beautynow" | "be2beauty" | "pulse" | "bradeco";
+export type LojaId = "beautynow" | "be2beauty" | "pulse" | "cherry";
 
-// projeto só da Bradeco: as outras lojas saíram (ficam com a agência no repositório antigo)
-export const LOJA_ID = "bradeco" as LojaId;
+// projeto só da Cherry Beauty: as outras lojas saíram (ficam com a agência no
+// repositório antigo). Os outros nomes seguem no tipo só porque partes do
+// código herdado ainda comparam com eles.
+export const LOJA_ID = "cherry" as LojaId;
 
 interface ConfigLoja {
   id: LojaId;
@@ -63,18 +65,19 @@ const CONFIGS: Record<LojaId, ConfigLoja> = {
     vitrineProfissional: false,
     loja3d: true,
   },
-  // 4ª loja (12/09): distribuidora em SP — elo entre indústria e varejo.
-  // Igual à Be2Beauty na regra comercial (preço do Hub sem acréscimo, fechado
-  // até o CNPJ ser aprovado), com identidade preto/laranja própria.
-  bradeco: {
-    id: "bradeco",
-    nome: "Bradeco",
+  // Cherry Beauty (30/11/2026): varejo para o consumidor final, vendido pela
+  // Bradeco Distribuidora (Vinhedo/SP). O preço de venda é custo × 2,0 e já
+  // chega pronto no catálogo (scripts/preco-varejo.mjs): aqui não multiplica.
+  cherry: {
+    id: "cherry",
+    nome: "Cherry Beauty",
     multiplicadorPreco: 1,
-    b2b: true,
-    precoFechado: true,
+    b2b: false,
+    precoFechado: false,
     vitrineProfissional: false,
     loja3d: false,
   },
+
 };
 
 export const LOJA: ConfigLoja = CONFIGS[LOJA_ID];
