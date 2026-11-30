@@ -7,6 +7,7 @@ import { useCarrinho } from "@/lib/carrinho/contexto";
 import { FAIXA_BRINDE_CENTAVOS, PEDIDO_MINIMO_CENTAVOS, TEM_DESCONTO_PIX, formatarPreco, precoPix } from "@/lib/preco";
 import { ImagemProduto } from "@/components/produto/ImagemProduto";
 import { BarraFreteGratis } from "./BarraFreteGratis";
+import { VENDAS_ABERTAS } from "@/lib/vendas";
 import { CheckAnimado } from "@/components/efeitos/Vidro";
 
 /** Drawer lateral de carrinho — docs/03 §5, ticket 4.1. */
@@ -266,6 +267,11 @@ export function DrawerCarrinho() {
                 </p>
               )}
 
+              {!VENDAS_ABERTAS ? (
+                <p className="mt-3 rounded-[8px] bg-roxo-claro px-3 py-3 text-center text-[0.875rem] font-medium text-roxo">
+                  {copy.carrinho.comprasEmBreve}
+                </p>
+              ) : (
               <Link
                 href="/checkout"
                 onClick={carrinho.fechar}
@@ -278,6 +284,7 @@ export function DrawerCarrinho() {
               >
                 {copy.carrinho.finalizarCompra}
               </Link>
+              )}
               <button
                 type="button"
                 onClick={carrinho.fechar}

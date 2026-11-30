@@ -366,6 +366,7 @@ export const copy = {
     descontoPix: "Desconto Pix (5%)",
     totalNoPix: "Total no Pix",
     finalizarCompra: "Finalizar compra",
+    comprasEmBreve: "As compras abrem em breve. A sacola fica guardada aqui até lá.",
     continuarComprando: "Continuar comprando",
     remover: "Remover",
     brindeAtingido: `Brinde garantido: Nécessaire ${LOJA.nome}`,
@@ -381,6 +382,8 @@ export const copy = {
     cupomDesconto: "Desconto do cupom",
   },
   checkout: {
+    emBreveTitulo: "Quase lá!",
+    emBreveVoltar: "Continuar olhando a loja",
     titulo: "Finalizar compra",
     precisaContaTitulo: "Entre na sua conta para finalizar",
     precisaContaTexto:
