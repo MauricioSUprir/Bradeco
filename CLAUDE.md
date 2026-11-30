@@ -29,7 +29,7 @@ Loja online **B2B da Bradeco Distribuidora**, a distribuidora do grupo. Vende pa
 
 ## 4. Decisões já tomadas
 
-- Repositório **privado**; publicação no **Render**.
+- Repositório **público** (decisão da loja em 30/11/2026), com publicação no **Render**. Por isso a segurança fica toda no servidor, e nunca entra no repositório: senha, chave, token, dado de cliente, backup ou número de venda e margem.
 - Domínio: **a definir** (por enquanto, o endereço do Render).
 - Forma de pagamento e faturamento: **a definir** com a loja.
 - **Visual:** 3 versões, com um seletor para comparar:
