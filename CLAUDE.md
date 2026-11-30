@@ -1,0 +1,39 @@
+# CLAUDE.md — Bradeco (loja B2B)
+
+Contexto permanente do projeto. Leia antes de qualquer tarefa.
+
+## 1. O que é
+
+Loja online **B2B da Bradeco Distribuidora**, a distribuidora do grupo. Vende para salões, lojas e revendas, com CNPJ ou MEI.
+- Preço e compra **só para cadastro aprovado**. Quem não tem cadastro vê o catálogo sem preço.
+- Este projeto nasceu em 30/11/2026, separado do código da BeautyNow (repositório `teste`). A BeautyNow e a Be2Beauty agora são da agência; **nada aqui mexe nelas**.
+- O histórico do repositório antigo **não** foi trazido de propósito: ele tem dados de clientes em versões antigas.
+
+## 2. Estrutura
+
+| Pasta | O que é |
+|---|---|
+| `apps/storefront` | site em Next.js 15, exportado como estático (`STATIC_EXPORT=1 npm run build`) |
+| `apps/servidor` | servidor próprio da Bradeco (fase 2; ainda não existe) |
+
+## 3. Regras de trabalho
+
+- **Preço, total, frete, desconto e número do pedido são calculados no servidor.** O navegador nunca define valor. A auditoria da BeautyNow mostrou o estrago quando isso fica no navegador.
+- **Identidade vem do servidor:** sessão emitida pelo servidor depois do código por e-mail. Nada de senha ou hash no código do site.
+- Preços **sempre em centavos** (inteiro). Formatação só na borda de apresentação.
+- Textos de interface em pt-BR, centralizados em `src/lib/copy/`.
+- **Nada de segredo em código ou commit.** Variáveis ficam no Render, com `.env.example` atualizado. Credencial nunca passa pelo chat.
+- Cada correção ou recurso novo leva o seu teste.
+- Commits em português, no formato conventional: `feat(catalogo): ...`.
+- Pagamento, fiscal (Bling/Hub) e checkout: escrever o plano e esperar aprovação antes de programar.
+
+## 4. Decisões já tomadas
+
+- Repositório **privado**; publicação no **Render**.
+- Domínio: **a definir** (por enquanto, o endereço do Render).
+- Forma de pagamento e faturamento: **a definir** com a loja.
+- **Visual:** 3 versões, com um seletor para comparar:
+  - V1: modelo da BeautyNow com as cores da Bradeco;
+  - V2: identidade própria;
+  - V3: a partir de um JSON de identidade que a loja vai enviar.
+- **Marcas da Bradeco**, pelas vendas no Hub de set–nov/2026: Hidratei, Sallve, Rituária, Kokeshi, K.Pro, Barbours, Beleza Brasileira, Bioderma, Ricca, Nouê, Arvensis, Soffie, Topway, Moroccanoil, Denavita, Kess, Giverny, Dentalclean, Batiste, Cottonbaby. **Receita e margem não entram no repositório.**

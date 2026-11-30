@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+scripts/.cache/
+
+# segredos locais
+.env
+.env.*
+!.env.example

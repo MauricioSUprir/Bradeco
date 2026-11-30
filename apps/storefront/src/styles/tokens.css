@@ -1,0 +1,66 @@
+/*
+ * Tokens de design BeautyNow — fonte: docs/03-design-system.md
+ * Nunca usar cor/espacamento fora destes tokens.
+ */
+:root {
+  /* Marca */
+  --bn-roxo: #6B2BD9;
+  --bn-roxo-escuro: #3E1A8C;
+  --bn-roxo-claro: #F1EAFD;
+  --bn-violeta: #2F5BEA;
+  --bn-violeta-claro: #E9EEFD;
+
+  /* Neutros — cinza escurecido para passar em contraste (4,5:1 em branco
+     e na superfície), exigência de acessibilidade do projeto */
+  --bn-tinta: #212121;
+  --bn-grafite: #4A4A4A;
+  --bn-cinza: #707070;
+  --bn-linha: #EBEBEB;
+  --bn-superficie: #F5F4F8;
+  --bn-branco: #FFFFFF;
+
+  /* Semânticos */
+  --bn-sucesso: #17794C;
+  --bn-alerta: #8C5A0A;
+  --bn-erro: #C6273E;
+  --bn-oferta: #3E1A8C;
+
+  /* Tipografia */
+  --fonte-titulo: var(--font-jost), system-ui, sans-serif;
+  --fonte-texto: var(--font-jost), system-ui, sans-serif;
+  --fonte-numero: var(--font-inter), sans-serif;
+
+  /* Escala tipográfica (mobile → desktop com clamp) */
+  --t-hero: clamp(2rem, 5vw, 3.25rem);
+  --t-h1: clamp(1.625rem, 3.5vw, 2.25rem);
+  --t-h2: clamp(1.375rem, 2.5vw, 1.75rem);
+  --t-h3: 1.125rem;
+  --t-corpo: 1rem;
+  --t-peq: 0.875rem;
+  --t-micro: 0.75rem;
+
+  /* Espaçamento — base 4px */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+  --e-7: 48px;
+  --e-8: 64px;
+  --e-9: 96px;
+
+  /* Raio */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* Elevação — usar pouco */
+  --sombra-card: 0 1px 2px rgba(20, 22, 26, 0.06), 0 4px 12px rgba(20, 22, 26, 0.04);
+  --sombra-drawer: 0 0 0 1px rgba(20, 22, 26, 0.05), -8px 0 32px rgba(20, 22, 26, 0.12);
+
+  /* Layout */
+  --max-conteudo: 1280px;
+  --alt-header: 64px;
+}

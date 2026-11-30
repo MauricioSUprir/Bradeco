@@ -1,0 +1,14 @@
+{
+  "name": "bradeco",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@bradeco/site",
+    "build": "npm run build --workspace=@bradeco/site",
+    "start": "npm run start --workspace=@bradeco/site",
+    "typecheck": "npm run typecheck --workspace=@bradeco/site"
+  }
+}

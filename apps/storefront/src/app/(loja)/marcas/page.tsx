@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { LOJA } from "@/lib/loja";
+import Link from "next/link";
+import { copy } from "@/lib/copy";
+import { comBase } from "@/lib/caminho";
+import { marcas } from "@/lib/catalogo/consultas";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
+
+export const metadata: Metadata = {
+  title: "Nossas marcas",
+  description:
+    `Todas as marcas da ${LOJA.nome}: distribuição autorizada, com nota fiscal e garantia de originalidade.`,
+};
+
+/** Vitrine de todas as marcas, com foto real de cada uma. */
+export default function PaginaMarcas() {
+  const lista = [...marcas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+  return (
+    <div className="container-bn py-6">
+      <Breadcrumb itens={[{ rotulo: copy.nav.marcas }]} />
+      <h1 className="font-titulo mt-2 text-[clamp(1.625rem,3.5vw,2.25rem)] font-semibold">
+        Nossas marcas
+      </h1>
+      <p className="mt-1 max-w-[70ch] text-[0.9375rem] text-grafite">
+        Distribuição autorizada: todo produto é 100% original, direto do fabricante.
+      </p>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {lista.map((m) => (
+          // só a logo (pedido do Mauricio, 15/10). O nome continua para quem
+          // usa leitor de tela, no rótulo do link
+          <Link
+            key={m.slug}
+            href={`/marca/${m.slug}`}
+            aria-label={m.nome}
+            className="group flex h-36 items-center justify-center rounded-[8px] border border-linha bg-white p-4 transition-colors hover:border-roxo"
+          >
+            {m.logo ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={comBase(m.logo)}
+                alt=""
+                loading="lazy"
+                className="max-h-24 max-w-[85%] object-contain transition-transform group-hover:scale-105"
+              />
+            ) : (
+              /* marca sem logo: o nome no mesmo tom grafite das logos padronizadas */
+              <span aria-hidden="true" className="px-3 text-center text-[1.375rem] font-bold uppercase leading-tight tracking-wide text-[#2b2b2b]">
+                {m.nome}
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

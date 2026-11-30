@@ -1,0 +1,754 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Design system BeautyNow (docs/design-system-beautynow.md): estrutura,
+ * hierarquia, espaçamento e padrões de UX estudados no benchmark; cor de
+ * marca, logo e imagens próprios (gradiente azul→roxo).
+ * As outras lojas trocam cor e fonte nas peles abaixo; raio, borda e a
+ * ausência de sombra valem para todas.
+ */
+@theme {
+  /* primária: CTA, preço no Pix */
+  --color-roxo: #6B2BD9;
+  --color-roxo-escuro: #3E1A8C;
+  --color-roxo-claro: #F1EAFD;
+  /* azul de apoio: links */
+  --color-violeta: #2F5BEA;
+  --color-violeta-claro: #E9EEFD;
+  --color-tinta: #212121;
+  --color-grafite: #4A4A4A;
+  /* o doc pede #878787, que marca 3,6 de contraste em texto; #707070 é o
+     tom mais próximo que passa nos 4,5 exigidos */
+  --color-cinza: #707070;
+  --color-linha: #EBEBEB;
+  --color-superficie: #F5F4F8;
+  --color-sucesso: #17794C;
+  --color-alerta: #8C5A0A;
+  --color-erro: #C6273E;
+  --color-oferta: #3E1A8C;
+  /* selo de desconto (texto escuro por cima) e estrelas */
+  --color-selo: #F2D27A;
+  /* fundo do campo de busca (design system: #F2F2F2) */
+  --color-campo: #F2F2F2;
+  --color-estrela: #FF9700;
+  --font-titulo: var(--font-jost), system-ui, sans-serif;
+  --font-texto: var(--font-jost), system-ui, sans-serif;
+  /* raios do doc: selo/botão 4, card/busca/banner 8, pílula 40 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  /* sem sombra: separação por borda 1px + fundo cinza claro */
+  --shadow-card: none;
+  --shadow-drawer: 0 0 0 1px rgba(33, 33, 33, 0.06), -8px 0 32px rgba(33, 33, 33, 0.12);
+}
+
+/* gradiente de marca — só em faixa do topo, hero e selos especiais.
+   Os dois tons de cada loja passam em contraste como texto sobre branco. */
+:root {
+  --gradiente-marca: linear-gradient(90deg, #2F5BEA, #6B2BD9);
+}
+html[data-loja="be2beauty"] {
+  --gradiente-marca: linear-gradient(90deg, #1f6fd1, #13315c);
+}
+html[data-loja="pulse"] {
+  --gradiente-marca: linear-gradient(90deg, #a15a34, #7a3a1b);
+}
+html[data-loja="bradeco"] {
+  --gradiente-marca: linear-gradient(90deg, #b4540a, #8f4205);
+}
+/* a Jost é da BeautyNow e da Be2Beauty (mesma identidade, cores próprias);
+   Pulse e Bradeco seguem com o texto em Inter */
+html[data-loja="pulse"],
+html[data-loja="bradeco"] {
+  --fonte-texto: var(--font-inter), -apple-system, sans-serif;
+  --font-texto: var(--font-inter), -apple-system, sans-serif;
+}
+
+/*
+ * Pele Be2Beauty (venda profissional) — a mesma identidade da BeautyNow
+ * (design system: Jost, raios, faixa em gradiente, card), com as cores da
+ * marca: azul profissional nos botões e no preço, azul-marinho da logo nos
+ * detalhes escuros e um azul mais vivo de apoio nos links. Mesmos papéis da
+ * BeautyNow (roxo → azul, roxo escuro → marinho, azul de apoio → azul vivo).
+ * As utilities do Tailwind 4 compilam para var(--color-*), então basta
+ * redefinir as variáveis quando o layout marca html[data-loja="be2beauty"].
+ */
+html[data-loja="be2beauty"] {
+  --color-roxo: #1f5fa8;
+  --color-roxo-escuro: #13315c;
+  --color-roxo-claro: #eaf1fa;
+  --color-violeta: #1f6fd1;
+  --color-violeta-claro: #e8f0fb;
+  --color-oferta: #13315c;
+  --bn-roxo: #1f5fa8;
+  --bn-roxo-escuro: #13315c;
+  --bn-roxo-claro: #eaf1fa;
+  --bn-violeta: #1f6fd1;
+  --bn-violeta-claro: #e8f0fb;
+  --bn-oferta: #13315c;
+}
+
+/*
+ * Pele PULSE (varejo, 3ª loja) — beleza + bem-estar + performance, loja de
+ * academia. Identidade oficial (Instagram @pulse.beautystore): quase-preto
+ * marrom, TERRACOTA queimado e creme; tipografia minimalista em caixa alta
+ * com espaçamento largo ("P U L S E"). Muda também a FORMA: cantos retos
+ * e editoriais no lugar das pílulas.
+ */
+html[data-loja="pulse"] {
+  --color-roxo: #a34e24;
+  --color-roxo-escuro: #7a3a1b;
+  --color-roxo-claro: #f8efe8;
+  --color-violeta: #a15a34;
+  --color-violeta-claro: #f5e6da;
+  --color-oferta: #1c1714;
+  --color-tinta: #1c1714;
+  --color-superficie: #faf6f1;
+  --color-linha: #eadfd4;
+  --bn-roxo: #a34e24;
+  --bn-roxo-escuro: #7a3a1b;
+  --bn-roxo-claro: #f8efe8;
+  --bn-violeta: #a15a34;
+  --bn-violeta-claro: #f5e6da;
+  --bn-oferta: #1c1714;
+  --bn-tinta: #1c1714;
+  --bn-superficie: #faf6f1;
+  --bn-linha: #eadfd4;
+  --fonte-titulo: var(--font-archivo), Arial, sans-serif;
+  --font-titulo: var(--font-archivo), Arial, sans-serif;
+}
+
+/* formas: as pílulas e cartões arredondados viram retângulos editoriais */
+html[data-loja="pulse"] .rounded-\[40px\] { border-radius: 4px; }
+html[data-loja="pulse"] .rounded-\[8px\] { border-radius: 4px; }
+html[data-loja="pulse"] .rounded-\[4px\] { border-radius: 2px; }
+
+/* tipografia display: caixa alta com respiro largo, como no logo da marca */
+html[data-loja="pulse"] .font-titulo {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+}
+
+/* PULSE: header e rodapé quase-pretos como o círculo do logo, com detalhes
+   dourados — as variáveis são remapeadas só dentro deles, então todos os
+   textos, ícones e fundos internos se adaptam sozinhos */
+html[data-loja="pulse"] header,
+html[data-loja="pulse"] footer {
+  background: #1c1714;
+  border-color: #3b2f25;
+  --color-tinta: #f3ede6;
+  --bn-tinta: #f3ede6;
+  --color-grafite: #dbcdbe;
+  --bn-grafite: #dbcdbe;
+  --color-cinza: #a8988a;
+  --bn-cinza: #a8988a;
+  --color-superficie: #2a211a;
+  --bn-superficie: #2a211a;
+  --color-linha: #3b2f25;
+  --bn-linha: #3b2f25;
+  /* nas áreas escuras o acento vira dourado (o terracota fica pras áreas claras) */
+  --color-roxo: #d99a4e;
+  --bn-roxo: #d99a4e;
+  --color-roxo-escuro: #c98a3e;
+  --bn-roxo-escuro: #c98a3e;
+  --color-violeta: #d99a4e;
+  --bn-violeta: #d99a4e;
+  --color-campo: #2a211a;
+}
+
+/* painéis brancos dentro do header (megamenu, sugestões de busca) escurecem junto */
+html[data-loja="pulse"] header .bg-white {
+  background: #241c16;
+}
+
+/* contador da sacola: bolinha dourada pede texto escuro */
+html[data-loja="pulse"] header .bg-roxo.text-white {
+  color: #1c1714;
+}
+
+/* assinatura da marca nas seções: risquinho terracota → dourado sob os títulos */
+html[data-loja="pulse"] main h2.font-titulo::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #a34e24, #d99a4e);
+}
+
+/* em bloco centralizado (newsletter), a assinatura acompanha o título */
+html[data-loja="pulse"] main .text-center h2.font-titulo::after {
+  margin-inline: auto;
+}
+
+/*
+ * Pele BRADECO (distribuidora B2B, 4ª loja) — identidade oficial
+ * (@bradecodistribuidora): PRETO absoluto, LARANJA industrial e branco.
+ * A tipografia do logo é larga, geométrica e "técnica", com cortes retos:
+ * aqui ela vira a fonte dos títulos E dos preços (Saira), sempre em caixa
+ * alta espaçada. As formas perdem o arredondado — quinas vivas de catálogo
+ * industrial — e o acento vira uma barra inclinada, eco do "Λ" do logo.
+ */
+html[data-loja="bradeco"] {
+  /* nas áreas claras o laranja da marca precisa ser mais fundo: o vivo
+     (#ed7b2f) marcava 2,8 de contraste como texto e como fundo de botão.
+     O vivo segue no topo e no rodapé pretos, onde marca 7,0. */
+  --color-roxo: #b4540a;
+  --color-roxo-escuro: #8f4205;
+  --color-roxo-claro: #fff1e6;
+  --color-violeta: #a8500a;
+  --color-violeta-claro: #ffe7d4;
+  --color-oferta: #8f4205;
+  --color-tinta: #101012;
+  --color-grafite: #4a4d55;
+  --color-cinza: #696d76;
+  --color-superficie: #f5f5f7;
+  --color-linha: #e2e2e6;
+  --bn-roxo: #b4540a;
+  --bn-roxo-escuro: #8f4205;
+  --bn-roxo-claro: #fff1e6;
+  --bn-violeta: #a8500a;
+  --bn-violeta-claro: #ffe7d4;
+  --bn-oferta: #8f4205;
+  --bn-tinta: #101012;
+  --bn-grafite: #4a4d55;
+  --bn-cinza: #696d76;
+  --bn-superficie: #f5f5f7;
+  --bn-linha: #e2e2e6;
+  --fonte-titulo: var(--font-saira), Arial, sans-serif;
+  --font-titulo: var(--font-saira), Arial, sans-serif;
+}
+
+/* formas: quinas vivas, sem pílula — catálogo técnico */
+html[data-loja="bradeco"] .rounded-\[40px\] { border-radius: 2px; }
+html[data-loja="bradeco"] .rounded-\[8px\] { border-radius: 3px; }
+html[data-loja="bradeco"] .rounded-\[4px\] { border-radius: 2px; }
+
+/* títulos na tipografia do logo: larga, caixa alta, muito espaçada */
+html[data-loja="bradeco"] .font-titulo {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+}
+
+/* preços também na fonte do logo — número técnico, largura fixa */
+html[data-loja="bradeco"] .num {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* header e rodapé pretos como o logo, com acentos laranja */
+html[data-loja="bradeco"] header,
+html[data-loja="bradeco"] footer {
+  background: #0b0b0d;
+  border-color: #26262b;
+  --color-tinta: #ffffff;
+  --bn-tinta: #ffffff;
+  --color-grafite: #cfd1d6;
+  --bn-grafite: #cfd1d6;
+  --color-cinza: #91949c;
+  --bn-cinza: #91949c;
+  --color-superficie: #1b1b1f;
+  --bn-superficie: #1b1b1f;
+  --color-linha: #26262b;
+  --bn-linha: #26262b;
+  --color-campo: #1b1b1f;
+}
+
+html[data-loja="bradeco"] header .bg-white {
+  background: #15151a;
+}
+
+/* assinatura "Λ": barra laranja inclinada sob os títulos de seção */
+html[data-loja="bradeco"] main h2.font-titulo::after {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 4px;
+  margin-top: 10px;
+  background: #ed7b2f;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+html[data-loja="bradeco"] main .text-center h2.font-titulo::after {
+  margin-inline: auto;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--fonte-texto);
+  /* corpo do doc: 14px / 1.43 */
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--bn-tinta);
+  background: var(--bn-branco);
+  -webkit-font-smoothing: antialiased;
+  /* nada pode empurrar a página pro lado no celular (clip não vira scroll container,
+     então position: sticky continua funcionando) */
+  overflow-x: clip;
+}
+
+/* Foco visível em todo elemento navegável — nunca outline: none sem substituto */
+:focus-visible {
+  outline: 2px solid var(--bn-violeta);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* texto com o gradiente da marca (faixa do topo, títulos de destaque) */
+.texto-gradiente {
+  background-image: var(--gradiente-marca);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* modo de alto contraste do sistema: texto sólido, gradiente não vale */
+@media (forced-colors: active) {
+  .texto-gradiente {
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+/* Preço nunca dança entre estados */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-titulo {
+  font-family: var(--fonte-titulo);
+}
+
+.container-bn {
+  max-width: var(--max-conteudo);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .container-bn {
+    padding-inline: 24px;
+  }
+}
+
+/* Movimento contido — docs/03 §8 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.drawer-slide {
+  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Esconde scrollbar em carrosséis horizontais mantendo o scroll */
+.scroll-sem-barra {
+  scrollbar-width: none;
+}
+.scroll-sem-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/* PDP no celular: as barras fixas do rodapé (cadastro do CNPJ, ou preço +
+   comprar) cobriam o fim da página. A página ganha folga do tamanho delas. */
+@media (width < 48rem) {
+  body:has([data-barra-fixa="cnpj"]) { padding-bottom: 56px; }
+  body:has([data-barra-fixa="compra"]) { padding-bottom: 108px; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Efeito vidro — verificação e momentos de sucesso
+ * (components/efeitos/Vidro.tsx e conta/CodigoVidro.tsx)
+ * Vidro CLARO: fundo branco como o resto do site, com uma luz bem suave nas
+ * cores da loja e um toque dourado; o verde fica só para "deu certo".
+ * Só transform e opacity animam (leve no celular). Texto escuro: contraste ≥ 4,5.
+ * Na camada "components": as classes utilitárias (fixed, -m-6…) vencem.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .vidro-palco {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #fff;
+    color: var(--color-tinta);
+  }
+  .vidro-palco::before,
+  .vidro-palco::after {
+    content: "";
+    position: absolute;
+    inset: -35%;
+    z-index: -1;
+    pointer-events: none;
+    filter: blur(32px);
+    will-change: transform;
+  }
+  /* o brilho fica só atrás do cartão (manchas pequenas perto do centro) e
+     some antes da borda: a caixa não ganha contorno colorido, continua
+     branca como a página */
+  .vidro-palco::before {
+    background:
+      radial-gradient(16% 14% at 40% 42%, color-mix(in srgb, var(--color-roxo) 16%, transparent), transparent 70%),
+      radial-gradient(14% 12% at 60% 60%, color-mix(in srgb, var(--color-violeta) 14%, transparent), transparent 70%);
+    animation: vidro-fluir 16s ease-in-out infinite alternate;
+  }
+  .vidro-palco::after {
+    background:
+      radial-gradient(12% 10% at 60% 38%, rgba(242, 196, 92, 0.22), transparent 70%),
+      radial-gradient(10% 9% at 41% 63%, rgba(242, 196, 92, 0.14), transparent 70%);
+    animation: vidro-fluir 22s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes vidro-fluir {
+    0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(5%, 3%, 0) rotate(14deg) scale(1.08); }
+    100% { transform: translate3d(-3%, 6%, 0) rotate(-8deg) scale(1.02); }
+  }
+
+  /* por cima da página (celebração): véu branco fosco */
+  .vidro-overlay {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: vidro-aparecer 0.25s ease-out both;
+  }
+  .vidro-overlay .vidro-cartao {
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 1), rgba(250, 249, 253, 0.97));
+  }
+  .vidro-sair {
+    animation: vidro-sumir 0.22s ease-in both;
+  }
+  @keyframes vidro-aparecer { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vidro-sumir { from { opacity: 1; } to { opacity: 0; } }
+
+  .vidro-cartao {
+    position: relative;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
+    border: 1px solid var(--color-linha);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 24px 60px -28px color-mix(in srgb, var(--color-roxo-escuro) 35%, transparent),
+      0 2px 6px rgba(33, 33, 33, 0.04);
+  }
+  .vidro-entrar {
+    animation: vidro-entrar 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+  @keyframes vidro-entrar {
+    from { opacity: 0; transform: translateY(14px) scale(0.95); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* cantos em "L" */
+  .vidro-canto {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 0 solid rgba(23, 121, 76, 0.45);
+    pointer-events: none;
+  }
+  .vidro-canto-1 { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-top-left-radius: 7px; }
+  .vidro-canto-2 { top: 10px; right: 10px; border-width: 2px 2px 0 0; border-top-right-radius: 7px; }
+  .vidro-canto-3 { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-bottom-left-radius: 7px; }
+  .vidro-canto-4 { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-bottom-right-radius: 7px; }
+
+  /* escudo */
+  .vidro-escudo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    color: var(--color-roxo);
+    background: linear-gradient(160deg, #fff, var(--color-roxo-claro));
+    border: 1px solid color-mix(in srgb, var(--color-roxo) 22%, transparent);
+    box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--color-roxo) 45%, transparent);
+  }
+  .vidro-escudo::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: vidro-onda 2.4s ease-out infinite;
+  }
+  .vidro-escudo-ok {
+    color: #17794c;
+    background: linear-gradient(160deg, #fff, #e7f5ee);
+    border-color: rgba(23, 121, 76, 0.3);
+    box-shadow: 0 0 0 6px rgba(23, 121, 76, 0.06), 0 12px 32px -10px rgba(34, 197, 94, 0.45);
+    animation: vidro-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .vidro-escudo-forma {
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    fill: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .vidro-cadeado {
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .vidro-traco {
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: vidro-desenhar 0.55s 0.3s ease-out both;
+  }
+  .vidro-traco-tarde { animation-delay: 0.7s; }
+  @keyframes vidro-desenhar { to { stroke-dashoffset: 0; } }
+  @keyframes vidro-onda {
+    0% { transform: scale(1); opacity: 0.45; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  @keyframes vidro-pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* caixa do check (abaixo do texto) */
+  .vidro-caixa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    color: #17794c;
+    background: #e7f5ee;
+    border: 1.5px solid rgba(23, 121, 76, 0.35);
+    box-shadow: 0 8px 22px -12px rgba(23, 121, 76, 0.55);
+    animation: vidro-pop 0.45s 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  /* palavra em verde com brilho correndo (verde escuro: lê bem no branco) */
+  .vidro-gradiente {
+    color: #17794c;
+    background: linear-gradient(90deg, #166534, #22a35a 45%, #166534 90%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: vidro-brilho 3.2s linear infinite;
+  }
+  @keyframes vidro-brilho { to { background-position: -200% 0; } }
+
+  /* botões e links no vidro */
+  .vidro-botao,
+  .vidro-botao-marca {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #fff;
+    transition: filter 0.15s, opacity 0.15s;
+  }
+  .vidro-botao {
+    background: linear-gradient(180deg, #15803d, #166534);
+    box-shadow: 0 12px 26px -14px rgba(22, 101, 52, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .vidro-botao-marca {
+    background: var(--color-roxo);
+    box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--color-roxo) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .vidro-botao:hover,
+  .vidro-botao-marca:hover { filter: brightness(1.08); }
+  .vidro-botao-marca:disabled { background: var(--color-cinza); box-shadow: none; opacity: 0.55; cursor: not-allowed; filter: none; }
+  .vidro-link {
+    color: var(--color-tinta);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .vidro-link:disabled { opacity: 0.6; }
+
+  /* avisos dentro do vidro */
+  .vidro-aviso {
+    border-radius: 12px;
+    border: 1px solid var(--color-linha);
+    background: rgba(245, 244, 248, 0.85);
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+    color: var(--color-grafite);
+    text-align: left;
+  }
+  .vidro-aviso-ok {
+    border-color: rgba(23, 121, 76, 0.3);
+    background: #e7f5ee;
+    color: var(--color-sucesso);
+    font-weight: 500;
+  }
+  .vidro-aviso-erro {
+    border-color: rgba(198, 39, 62, 0.3);
+    background: #fdecef;
+    color: var(--color-erro);
+    font-weight: 500;
+  }
+
+  /* as 6 casas do código: o campo de verdade fica por cima, invisível */
+  .vidro-campo-codigo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 1px;
+    outline: none;
+    -webkit-text-fill-color: transparent;
+  }
+  .vidro-campo-codigo::selection { background: transparent; }
+  .vidro-casa {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 50px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid #d9d5e2;
+    background: #fff;
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--color-tinta);
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  }
+  .vidro-casa-cheia {
+    border-color: color-mix(in srgb, var(--color-roxo) 45%, transparent);
+    background: var(--color-roxo-claro);
+    animation: vidro-pop 0.18s ease-out both;
+  }
+  .vidro-casa-ativa {
+    border-color: var(--color-roxo);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-roxo) 22%, transparent);
+  }
+  .vidro-casa-erro { border-color: var(--color-erro); }
+  .vidro-cursor {
+    display: block;
+    width: 2px;
+    height: 24px;
+    border-radius: 2px;
+    background: var(--color-roxo);
+    animation: vidro-piscar 1s steps(1) infinite;
+  }
+  @keyframes vidro-piscar { 50% { opacity: 0; } }
+
+  /* check pequeno que se desenha (botão da sacola, avisos de sucesso) */
+  .check-animado {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+  }
+  .check-animado-aro,
+  .check-animado-traco {
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .check-animado-aro {
+    stroke-width: 2;
+    opacity: 0.55;
+    animation: vidro-desenhar 0.4s ease-out both;
+  }
+  .check-animado-traco {
+    stroke-width: 2.6;
+    animation: vidro-desenhar 0.35s 0.25s ease-out both;
+  }
+
+  /* cards aparecem suaves ao entrar na tela (só onde o navegador anima pela
+     rolagem; nos outros, ficam parados e visíveis como sempre) */
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+  /* só movimento, sem transparência: o texto do card mantém o contraste
+     enquanto entra (a acessibilidade mede a cor no meio da animação) */
+  @keyframes revelar {
+    from { transform: translateY(22px) scale(0.97); }
+    to { transform: none; }
+  }
+
+  /* coração que "pula" ao favoritar */
+  .coracao-pop {
+    transform-origin: center;
+    animation: coracao-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  @keyframes coracao-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  /* menos movimento: tudo já aparece no lugar, sem espera */
+  @media (prefers-reduced-motion: reduce) {
+    .revelar,
+    .coracao-pop {
+      animation: none !important;
+    }
+    .vidro-palco::before,
+    .vidro-palco::after,
+    .vidro-escudo::after,
+    .vidro-gradiente,
+    .vidro-cursor {
+      animation: none !important;
+    }
+    .vidro-traco,
+    .vidro-caixa,
+    .vidro-escudo-ok,
+    .check-animado-aro,
+    .check-animado-traco {
+      animation-delay: 0s !important;
+    }
+  }
+}
+
+/* foco no vidro: fora da camada para vencer o :focus-visible geral (mantém o
+   raio do botão; contorno na cor de apoio da loja, como no resto do site) */
+.vidro-botao:focus-visible,
+.vidro-botao-marca:focus-visible {
+  outline: 3px solid var(--color-violeta);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.vidro-link:focus-visible {
+  outline: 2px solid var(--color-violeta);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.vidro-campo-codigo:focus-visible {
+  outline: 2px solid var(--color-violeta);
+  outline-offset: 5px;
+  border-radius: 14px;
+}
