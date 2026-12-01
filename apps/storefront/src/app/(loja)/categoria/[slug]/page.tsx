@@ -61,7 +61,7 @@ export default async function PaginaCategoria({
         <div className="relative z-10 max-w-[620px]">
           <h1 className="titulo-cherry text-[clamp(2.5rem,6vw,4.5rem)] text-cacau">{categoria.nome}</h1>
           <p className="mt-3 max-w-[48ch] text-[1.0625rem] leading-relaxed text-cacau/85">{categoria.descricao}</p>
-          <p className="num mt-2 text-[0.875rem] font-semibold text-cacau/70">{copy.cherry.categoria.produtos(produtos.length)}</p>
+          <p className="num mt-2 text-[0.875rem] font-semibold text-cacau/85">{copy.cherry.categoria.produtos(produtos.length)}</p>
           {familia.length > 1 && (
             <nav aria-label={categoria.nome} className="mt-6">
               <ul className="flex flex-wrap gap-2">

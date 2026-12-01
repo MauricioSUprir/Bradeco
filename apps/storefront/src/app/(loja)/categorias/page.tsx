@@ -35,7 +35,7 @@ export default function PaginaCategorias() {
             <Link href={`/categoria/${s.slug}`} className="titulo-cherry max-w-[60%] text-[2rem] text-cacau after:absolute after:inset-0 after:content-[''] hover:text-vinho">
               {s.nome}
             </Link>
-            <span className="num mt-1 text-[0.875rem] font-semibold text-cacau/70">{t.categoria.produtos(s.total)}</span>
+            <span className="num mt-1 text-[0.875rem] font-semibold text-cacau/85">{t.categoria.produtos(s.total)}</span>
             {s.filhas.length > 0 && (
               <ul className="relative z-10 mt-auto flex max-w-[70%] flex-wrap gap-1.5 pt-4">
                 {s.filhas.map((f) => (

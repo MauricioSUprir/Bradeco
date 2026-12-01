@@ -73,7 +73,7 @@ export function CapaCherry({ produtos, totalProdutos, totalMarcas }: { produtos:
               </Link>
             )}
           </div>
-          <ul className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.875rem] font-semibold text-cacau/80">
+          <ul className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.875rem] font-semibold text-cacau/85">
             {t.numeros(totalProdutos, totalMarcas).map((n, i) => (
               <li key={n} className="flex items-center gap-4">
                 {i > 0 && <SimboloCereja altura={12} cor="#F6B7C6" />}

@@ -42,7 +42,7 @@ export default async function PaginaTom({ params }: { params: Promise<{ slug: st
           <span aria-hidden="true" className="amostra-tom h-20 w-20 shrink-0 rounded-full md:h-24 md:w-24" style={{ backgroundColor: tom.cor }} />
           <div>
             <h1 className="titulo-cherry text-[clamp(2.25rem,5vw,3.5rem)] text-cacau">{t.paginaTitulo(tom.nome)}</h1>
-            <p className="mt-2 text-[1rem] text-cacau/80">{copy.cherry.categoria.produtos(produtos.length)}</p>
+            <p className="mt-2 text-[1rem] text-cacau/85">{copy.cherry.categoria.produtos(produtos.length)}</p>
           </div>
         </div>
         <nav aria-label={t.titulo}>

@@ -31,7 +31,7 @@ export function EncontreSeuTom({ tons }: { tons: (Tom & { total: number })[] }) 
                   style={{ backgroundColor: tom.cor }}
                 />
                 <span className="text-[0.9375rem] font-bold text-cacau group-hover:text-vinho">{tom.nome}</span>
-                <span className="num -mt-2 text-[0.75rem] text-cacau/70">{t.opcoes(tom.total)}</span>
+                <span className="num -mt-2 text-[0.75rem] text-cacau/85">{t.opcoes(tom.total)}</span>
               </Link>
             </li>
           ))}
