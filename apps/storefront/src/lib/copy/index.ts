@@ -54,6 +54,107 @@ const profissionalAberta = LOJA.b2b && !LOJA.precoFechado;
  * profissional) e LOJA.precoFechado (preço só com CNPJ aprovado).
  */
 export const copy = {
+  /** textos do visual próprio da Cherry (topo, capa, home, rodapé), 1º/12/2026 */
+  cherry: {
+    verTudo: "Ver tudo",
+    faixa: {
+      rotulo: "Avisos da loja",
+      previa: "Prévia da loja: as compras abrem em breve",
+      originais: "Marcas originais, vendidas pela Bradeco Distribuidora",
+      catalogo: (produtos: number, marcas: number) =>
+        `${produtos.toLocaleString("pt-BR")} produtos de ${marcas} marcas`,
+      loja3d: "Passeie pela loja em 3D",
+      ra: "Veja o produto no seu espaço com a câmera do celular",
+    },
+    topo: {
+      menu: "Menu",
+      fecharMenu: "Fechar menu",
+      secoes: "Seções da loja",
+      loja3d: "Loja 3D",
+      entrarLoja3d: "Passear pela loja em 3D",
+      marcas: "Marcas",
+      todasMarcas: "Ver todas as marcas",
+      todasSecoes: "Todas as seções",
+      inicio: "Início",
+      ajuda: "Ajuda",
+    },
+    capa: {
+      sobretitulo: "Prévia da nova loja",
+      titulo: "Beleza do seu jeito",
+      texto: "Descubra sua próxima cor favorita.",
+      cta: "Comprar agora",
+      cta3d: "Entrar na loja 3D",
+      numeros: (produtos: number, marcas: number) => [
+        `${produtos.toLocaleString("pt-BR")} produtos`,
+        `${marcas} marcas`,
+        "loja em 3D",
+      ],
+      selo: "beleza do seu jeito • cherry • ",
+      vitrine: "Produtos em destaque",
+    },
+    bolhas: {
+      sobre: "Por onde começar",
+      titulo: "Escolha pelo que você procura",
+      produtos: (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "produto" : "produtos"}`,
+    },
+    tom: {
+      sobre: "Lábios",
+      titulo: "Encontre seu tom",
+      texto: "Batom por família de cor. Toque numa cor e veja todas as opções.",
+      opcoes: (n: number) => `${n} opções`,
+      paginaTitulo: (tom: string) => `Lábios: ${tom.toLowerCase()}`,
+      paginaTexto: (tom: string) => `Batom, gloss, tint e lápis de boca na família de cor ${tom.toLowerCase()}.`,
+    },
+    selecao: { sobre: "Seleção da casa", titulo: "Escolhas da Cherry" },
+    duo: {
+      cabelo: {
+        sobre: "Cabelo",
+        titulo: "Cabelo de salão, em casa",
+        texto: "As linhas que os salões usam, para lavar, tratar, finalizar e colorir.",
+        cta: "Ver tudo de cabelo",
+      },
+      pele: {
+        sobre: "Pele e corpo",
+        titulo: "Cuidado de todo dia, sem complicar",
+        texto: "Limpeza, hidratação, protetor solar, corpo e perfume.",
+        cta: "Ver skincare",
+      },
+    },
+    faixas: {
+      labios: { sobre: "Lábios", titulo: "Cor que fica" },
+      olhos: { sobre: "Olhos", titulo: "Olhar marcado" },
+      rosto: { sobre: "Rosto", titulo: "Pele de verdade, só que melhor" },
+    },
+    marcas: { sobre: "Marcas", titulo: "As marcas que você ama", todas: "Ver todas as marcas" },
+    loja3d: {
+      sobre: "Só na Cherry",
+      titulo: "Passeie pela loja em 3D",
+      texto:
+        "Uma loja redonda e colorida, com cada marca no seu canto. Ande pelos corredores, chegue perto e veja o produto no seu espaço.",
+      cta: "Entrar na loja 3D",
+      alt: "Dentro da loja 3D da Cherry: balcões redondos e estantes coloridas de cada marca",
+    },
+    porque: {
+      titulo: "Por que comprar na Cherry",
+      itens: [
+        { titulo: "Originais", texto: "Tudo vendido pela Bradeco Distribuidora, de Vinhedo (SP), com nota fiscal." },
+        { titulo: "Loja em 3D", texto: "Passeie pelos corredores e pegue o produto na mão, no celular ou no computador." },
+        { titulo: "No seu espaço", texto: "Com a câmera do celular, veja o tamanho real do produto na sua penteadeira." },
+        { titulo: "Gente de verdade", texto: "Dúvida? Escreva para a gente. Respondemos em até 1 dia útil." },
+      ],
+    },
+    rodape: {
+      frase: "Beleza do seu jeito.",
+      texto: "Maquiagem, cabelo e skincare das marcas que você ama, num só lugar.",
+      secoes: "Seções",
+      contato: "Fale com a gente",
+    },
+    categoria: {
+      produtos: (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "produto" : "produtos"}`,
+      tambemEm: "Veja também",
+      tudo: (nome: string) => `Tudo de ${nome.toLowerCase()}`,
+    },
+  },
   marca: {
     nome: LOJA.nome,
     slogan:

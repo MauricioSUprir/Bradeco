@@ -37,9 +37,12 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 - Repositório **público**, com publicação no **Render**. Nunca entra no repositório: senha, chave, token, dado de cliente, backup, custo, número de venda e margem.
 - **Identidade visual** (peça enviada pela loja em 30/11/2026):
   - Cores: vinho #8F1239 (principal), creme #FFF8F1 (fundo), rosa #F3DCE2 (apoio) e marrom #302426 (texto).
-  - Fontes do site: Fraunces nos títulos e Lexend no texto e nos botões (as mais próximas do título e da frase da peça).
-  - Logo: **só "Cherry", sem "Beauty"** (pedido da loja, 30/11/2026). É desenho vetorial fixo (`Logo.tsx`): o "C" de cereja traçado sobre a peça (`SimboloCereja.tsx`, também usado nos ícones) e o "herry" com os contornos da Playfair Display 700 nas medidas da peça. Vale até chegarem os arquivos oficiais.
+  - Cores das seções (fundo pastel, texto sempre no marrom): `SECOES` em `lib/catalogo/secoes.ts`.
+  - Fontes do site: **Fraunces "macia"** (eixo SOFT no máximo, a mesma serifa arredondada do "herry" do logo) nos títulos e preços; **Figtree** no texto e nos botões. Arquivos em `src/app/fontes/` (OFL).
+  - Logo: **só "Cherry", sem "Beauty"** (pedido da loja, 30/11/2026). Vetor traçado direto da peça (1º/12/2026) e conferido por sobreposição: `Logo.tsx` (cor por `currentColor`) e a cereja sozinha em `SimboloCereja.tsx` (ícones). Vale até chegarem os arquivos oficiais.
+  - Linguagem visual (1º/12/2026): arco (topo redondo, como a cereja) e círculo; foto do produto sobre a cor da seção em "multiply". Foto sem fundo branco entra recortada: a lista sai de `node apps/storefront/scripts/fundo-das-fotos.mjs` (rodar de novo quando o catálogo mudar).
   - Contraste: o vinho passa como texto e como fundo de texto branco em todo lugar.
+- **Seções da Cherry** (`lib/catalogo/secoes.ts`, com teste): o catálogo do Hub é aberto em Lábios, Olhos, Rosto, Pincéis e acessórios; no cabelo, Shampoo e condicionador, Tratamento, Finalização, Coloração. A regra é pelo nome do produto; a categoria do Hub continua sendo a primeira do produto (feed, loja 3D, trilha). "Encontre seu tom" (`lib/catalogo/tons.ts`, páginas `/tom/...`) agrupa Lábios por família de cor.
 - **Nada da BeautyNow no ar:**
   - sem link para a loja deles;
   - sem as promessas comerciais deles (Pix com desconto, cupom BEMVINDO, brinde, parcelas, entrega no Rio, "15 anos");

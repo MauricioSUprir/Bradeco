@@ -32,8 +32,8 @@
   /* fundo do campo de busca (design system: #F2F2F2) */
   --color-campo: #F2F2F2;
   --color-estrela: #FF9700;
-  --font-titulo: var(--font-fraunces), Georgia, serif;
-  --font-texto: var(--font-lexend), Arial, sans-serif;
+  --font-titulo: var(--font-titulo-cherry), Georgia, serif;
+  --font-texto: var(--font-texto-cherry), Arial, sans-serif;
   /* raios do doc: selo/botão 4, card/busca/banner 8, pílula 40 */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -41,6 +41,20 @@
   /* sem sombra: separação por borda 1px + fundo cinza claro */
   --shadow-card: none;
   --shadow-drawer: 0 0 0 1px rgba(33, 33, 33, 0.06), -8px 0 32px rgba(33, 33, 33, 0.12);
+
+  /* paleta da Cherry pelo nome (componentes novos usam estes) */
+  --color-vinho: #8f1239;
+  --color-vinho-escuro: #6e0d2b;
+  --color-creme: #fff8f1;
+  --color-rosa: #f3dce2;
+  --color-cacau: #302426;
+  /* tons das seções (fundo; o texto por cima é sempre o cacau) */
+  --color-chiclete: #f6b7c6;
+  --color-lavanda: #d9ccf2;
+  --color-pessego: #f7d3bc;
+  --color-manteiga: #f5e09a;
+  --color-pistache: #cde6c4;
+  --color-ceu: #c9e3f2;
 }
 
 /*
@@ -87,11 +101,11 @@
   /* fundo da página: o creme da marca (cards e campos seguem brancos) */
   --bn-branco: #fff8f1;
 
-  --fonte-texto: var(--font-lexend), Arial, sans-serif;
-  --font-texto: var(--font-lexend), Arial, sans-serif;
-  --fonte-titulo: var(--font-fraunces), Georgia, serif;
-  --font-titulo: var(--font-fraunces), Georgia, serif;
-  --fonte-numero: var(--font-lexend), Arial, sans-serif;
+  --fonte-texto: var(--font-texto-cherry), Arial, sans-serif;
+  --font-texto: var(--font-texto-cherry), Arial, sans-serif;
+  --fonte-titulo: var(--font-titulo-cherry), Georgia, serif;
+  --font-titulo: var(--font-titulo-cherry), Georgia, serif;
+  --fonte-numero: var(--font-texto-cherry), Arial, sans-serif;
 }
 
 /* títulos na serifa da marca: pesada e bem fechada, como "Beleza do seu jeito" */
@@ -584,4 +598,61 @@ body {
   outline: 2px solid var(--color-violeta);
   outline-offset: 5px;
   border-radius: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Linguagem visual da Cherry (1º/12/2026)
+ * Formas: o arco (topo redondo, como a cereja) e o círculo; cantos grandes.
+ * Fotos do catálogo vêm em fundo branco: sobre as cores da seção entram em
+ * "multiply", e o branco some sem recortar a foto.
+ * ------------------------------------------------------------------------- */
+.arco {
+  border-radius: 999px 999px 28px 28px;
+}
+/* vai no invólucro da foto (não na <img>): o "multiply" só mistura dentro do
+   mesmo contexto de empilhamento, e o zoom no hover cria um novo */
+.foto-sobre-cor {
+  mix-blend-mode: multiply;
+}
+
+/* amostra de cor redonda, com o brilho de batom */
+.amostra-tom {
+  background-image: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%);
+  box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* título da Cherry: serifa macia, pesada, bem fechada */
+.titulo-cherry {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+}
+
+/* faixa corrida do topo: a lista vai duplicada e anda metade do caminho */
+@keyframes correr {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.faixa-corre {
+  animation: correr 48s linear infinite;
+}
+.faixa-corre:hover,
+.faixa-corre:focus-within {
+  animation-play-state: paused;
+}
+
+/* selo redondo que gira devagar (capa) */
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+.gira-devagar {
+  animation: girar 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faixa-corre,
+  .gira-devagar {
+    animation: none;
+  }
 }

@@ -1,450 +1,363 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { copy } from "@/lib/copy";
-import { LOJA, LOJA_ID } from "@/lib/loja";
-import { comBase } from "@/lib/caminho";
-import { categorias, marcas, necessidades } from "@/lib/catalogo/consultas";
+import { LOJA } from "@/lib/loja";
+import { marcas, produtosPorMarca } from "@/lib/catalogo/consultas";
+import { MENU_SECOES, obterSecao, type Secao } from "@/lib/catalogo/secoes";
 import { useCarrinho } from "@/lib/carrinho/contexto";
 import { useConta } from "@/lib/conta/contexto";
 import { useFavoritos } from "@/lib/favoritos/contexto";
 import { NEGOCIO, linkWhatsapp } from "@/lib/negocio";
 import { Logo } from "./Logo";
-import { AlternarVersao, Atalho3D, LinkVersaoMenu } from "./AlternarVersao";
 import { BuscaHeader } from "./BuscaHeader";
-import { FaixaVantagens } from "./FaixaVantagens";
 
+const t = copy.cherry.topo;
 const atalhos = copy.header.atalhos;
-/** a entrega em 24h no Rio era da BeautyNow; a Cherry Beauty não promete prazo ainda */
-const entregaNoRio = false;
+const secoesMenu = MENU_SECOES.map((s) => obterSecao(s)).filter((s): s is Secao => Boolean(s));
+// no menu, as marcas com mais produto primeiro
+const marcasMenu = marcas
+  .map((m) => ({ ...m, total: produtosPorMarca(m.slug).length }))
+  .sort((a, b) => b.total - a.total)
+  .slice(0, 14);
 
 /**
- * Topo em quatro camadas — ticket 2.1, estrutura estudada no benchmark
- * (docs/01 §3, "Header e navegação"), com texto e visual próprios:
- * 1. faixa de vantagens (cupom, Pix, brinde, parcelas — ou CNPJ no B2B);
- * 2. barra de atalhos (atendimento, WhatsApp, afiliado, pedidos, favoritos);
- * 3. logo, busca, favoritos, conta e sacola;
- * 4. menu de categorias/marcas com destaques à direita.
- * Só as camadas 3 e 4 ficam presas ao rolar, para não comer a tela.
+ * Topo da Cherry (1º/12/2026): logo no centro, como na peça da marca.
+ * À esquerda o menu e a busca; à direita a loja 3D, a conta, os favoritos e
+ * a sacola. Embaixo, as seções da loja em pílulas, cada uma com a bolinha da
+ * sua cor (a mesma do topo da página da seção e do fundo das fotos).
+ *
+ * O menu abre uma gaveta pela esquerda, igual no celular e no computador:
+ * Esc fecha, o foco vai para dentro ao abrir e volta para o botão ao fechar.
  */
 export function Header() {
   const { totalItens, abrir } = useCarrinho();
   const { usuario } = useConta();
   const { slugs: favoritos } = useFavoritos();
-  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
+  const caminho = usePathname().replace(/\/$/, "");
+  const [menuAberto, setMenuAberto] = useState(false);
+  const botaoMenu = useRef<HTMLButtonElement>(null);
   const rotuloConta = usuario ? usuario.nome.split(" ")[0] : copy.conta.entrar;
   const totalFavoritos = favoritos.length;
+  const em3d = caminho === "/loja-3d";
 
   return (
-    <>
-    <FaixaVantagens />
-
-    {/* barra de atalhos — só no computador; no celular os mesmos links vão no menu */}
-    <div className="hidden border-b border-linha bg-superficie lg:block">
-      <nav
-        aria-label={atalhos.rotulo}
-        className="container-bn flex h-9 items-center justify-between text-[0.8125rem] text-grafite"
-      >
-        <ul className="flex items-center gap-6">
-          {LOJA.b2b && (
-            <li>
-              <Link href="/profissional" className="font-semibold text-roxo hover:underline">
-                {atalhos.profissional}
-              </Link>
-            </li>
-          )}
-          <li>
-            <Link href="/atendimento" className="hover:text-roxo">
-              {atalhos.atendimento}
-            </Link>
-          </li>
-          {NEGOCIO.whatsapp && (
-            <li>
-              <a
-                href={linkWhatsapp(NEGOCIO.whatsapp)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-roxo"
-              >
-                <IconeWhatsapp />
-                {atalhos.whatsapp} {NEGOCIO.whatsappVisivel}
-              </a>
-            </li>
-          )}
-          {entregaNoRio && (
-            <li className="inline-flex items-center gap-1.5">
-              <IconeEntrega />
-              {atalhos.entregaRio}
-            </li>
-          )}
-          <AlternarVersao />
-        </ul>
-        <ul className="flex items-center gap-6">
-          <li>
-            <Link href="/conta#pedidos" className="hover:text-roxo">
-              {atalhos.pedidos}
-            </Link>
-          </li>
-          <li>
-            <Link href="/conta#favoritos" className="inline-flex items-center gap-1.5 hover:text-roxo">
-              <IconeCoracao />
-              {atalhos.favoritos}
-              {totalFavoritos > 0 && <span className="num">({totalFavoritos})</span>}
-            </Link>
-          </li>
-        </ul>
-      </nav>
-    </div>
-
-    <header className="sticky top-0 z-40 border-b border-linha bg-white">
-      <div className="container-bn flex h-16 items-center gap-4 md:h-[4.5rem] md:gap-6">
-        {/* menu mobile */}
-        <button
-          type="button"
-          /* text-tinta: sem cor própria o ícone herdava o preto da página e
-             sumia no topo escuro da Pulse */
-          className="flex h-11 w-11 items-center justify-center rounded-[4px] text-tinta hover:bg-superficie lg:hidden"
-          aria-label={menuMobileAberto ? copy.header.fecharMenu : copy.header.menu}
-          aria-expanded={menuMobileAberto}
-          onClick={() => setMenuMobileAberto((v) => !v)}
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            {menuMobileAberto ? (
-              <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            ) : (
-              <path d="M3 5 H17 M3 10 H17 M3 15 H17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            )}
-          </svg>
-        </button>
-
-        <Link href="/" className="shrink-0">
-          <Logo altura={46} />
-        </Link>
-
-        <div className="hidden grow justify-center md:flex">
-          <BuscaHeader />
+    <header className="sticky top-0 z-40 border-b border-vinho/10 bg-creme/95 backdrop-blur-md supports-[backdrop-filter]:bg-creme/85">
+      <div className="container-bn grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 lg:h-[4.75rem]">
+        {/* esquerda: menu e (no computador) busca */}
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            ref={botaoMenu}
+            type="button"
+            onClick={() => setMenuAberto(true)}
+            aria-expanded={menuAberto}
+            aria-controls="menu-cherry"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full px-2.5 text-cacau hover:bg-rosa lg:border lg:border-vinho/15 lg:px-4"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6 H17 M3 10 H13 M3 14 H17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="sr-only lg:not-sr-only lg:text-[0.9375rem] lg:font-semibold">{t.menu}</span>
+          </button>
+          <div className="hidden w-full max-w-[340px] lg:block">
+            <BuscaHeader />
+          </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <Atalho3D />
-          <Link
-            href="/conta#favoritos"
-            className="relative hidden h-11 w-11 items-center justify-center rounded-[4px] text-grafite hover:bg-superficie sm:flex"
-            aria-label={`${atalhos.favoritos}${totalFavoritos > 0 ? `, ${totalFavoritos}` : ""}`}
-          >
-            <IconeCoracao tamanho={18} />
-            {totalFavoritos > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-[40px] bg-roxo px-1 text-[0.6875rem] font-semibold text-white num">
-                {totalFavoritos}
-              </span>
-            )}
-          </Link>
+        {/* centro: logo */}
+        <Link href="/" className="rounded-full px-1" aria-label={`${LOJA.nome}, ${t.inicio}`}>
+          <Logo classeSvg="h-[34px] w-auto lg:h-[46px]" />
+        </Link>
+
+        {/* direita: loja 3D, conta, favoritos, sacola */}
+        <div className="flex items-center justify-end gap-0.5 sm:gap-1">
+          {LOJA.loja3d && !em3d && (
+            <Link
+              href="/loja-3d"
+              aria-label={t.entrarLoja3d}
+              className="flex h-11 items-center gap-2 rounded-full px-2.5 text-[0.875rem] font-semibold text-vinho hover:bg-rosa sm:bg-rosa sm:px-4 sm:hover:bg-chiclete"
+            >
+              <IconeCubo />
+              <span className="hidden sm:inline">{t.loja3d}</span>
+            </Link>
+          )}
           <Link
             href="/conta"
-            className="flex h-11 items-center gap-2 rounded-[4px] px-3 text-[0.875rem] text-grafite hover:bg-superficie"
             aria-label={rotuloConta}
+            className="hidden h-11 items-center gap-2 rounded-full px-3 text-[0.875rem] font-medium text-cacau hover:bg-rosa sm:flex"
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <circle cx="9" cy="6" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M3 15.5 a6 6 0 0 1 12 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-            <span className="hidden sm:inline">{rotuloConta}</span>
+            <IconeConta />
+            <span className="hidden xl:inline">{rotuloConta}</span>
+          </Link>
+          <Link
+            href="/conta#favoritos"
+            aria-label={`${atalhos.favoritos}${totalFavoritos > 0 ? `, ${totalFavoritos}` : ""}`}
+            className="relative hidden h-11 w-11 items-center justify-center rounded-full text-cacau hover:bg-rosa md:flex"
+          >
+            <IconeCoracao />
+            {totalFavoritos > 0 && <Bolinha>{totalFavoritos}</Bolinha>}
           </Link>
           <button
             type="button"
             onClick={abrir}
-            className="relative flex h-11 items-center gap-2 rounded-[4px] px-3 text-[0.875rem] text-grafite hover:bg-superficie"
             aria-label={`${copy.header.sacola}${totalItens > 0 ? `, ${totalItens} itens` : ""}`}
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-cacau hover:bg-rosa"
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M3.5 6 H14.5 L13.6 15.2 a1.5 1.5 0 0 1 -1.5 1.3 H5.9 a1.5 1.5 0 0 1 -1.5 -1.3 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              <path d="M6.2 6 V5 a2.8 2.8 0 0 1 5.6 0 V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-            <span className="hidden sm:inline">{copy.header.sacola}</span>
-            {totalItens > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-[40px] bg-roxo px-1 text-[0.6875rem] font-semibold text-white num">
-                {totalItens}
-              </span>
-            )}
+            <IconeSacola />
+            {totalItens > 0 && <Bolinha>{totalItens}</Bolinha>}
           </button>
         </div>
       </div>
 
-      {/* busca mobile */}
-      <div className="container-bn pb-3 md:hidden">
+      {/* busca no celular */}
+      <div className="container-bn pb-3 lg:hidden">
         <BuscaHeader />
       </div>
 
-      {/* megamenu desktop */}
-      <nav aria-label="Navegação principal" className="hidden border-t border-linha lg:block">
-        <div className="container-bn flex items-center gap-1">
-          <Link
-            href="/"
-            className="flex h-12 items-center px-3 text-[1rem] font-medium text-tinta hover:text-roxo"
-          >
-            {copy.nav.inicio}
-          </Link>
-          <div className="group relative">
-            <button
-              type="button"
-              className="flex h-12 items-center gap-1.5 px-3 text-[1rem] font-medium text-tinta hover:text-roxo"
-              aria-haspopup="true"
-            >
-              {copy.nav.categorias}
-              <Seta />
-            </button>
-            <MegaPainel>
-              <div className="grid grid-cols-3 gap-x-8 gap-y-2">
-                {categorias.map((c) => (
+      {/* seções em pílulas: centradas quando cabem, deslizando de lado quando não */}
+      <nav aria-label={t.secoes} className="border-t border-vinho/10">
+        <div className="scroll-sem-barra overflow-x-auto">
+          <ul className="mx-auto flex w-max items-center gap-1.5 px-4 py-2 md:px-6">
+            {secoesMenu.map((s) => {
+              const atual = caminho === `/categoria/${s.slug}`;
+              return (
+                <li key={s.slug}>
                   <Link
-                    key={c.slug}
-                    href={`/categoria/${c.slug}`}
-                    className="rounded-[4px] px-3 py-2 hover:bg-superficie"
+                    href={`/categoria/${s.slug}`}
+                    aria-current={atual ? "page" : undefined}
+                    className="flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-semibold text-cacau transition-colors hover:bg-[var(--cor)]"
+                    style={{ "--cor": s.cor, ...(atual ? { background: s.cor } : {}) } as React.CSSProperties}
                   >
-                    <span className="block text-[0.9375rem] font-medium text-tinta">{c.nome}</span>
-                    <span className="mt-0.5 block text-[0.8125rem] leading-snug text-cinza">
-                      {c.descricao}
-                    </span>
+                    <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full ring-1 ring-cacau/15" style={{ background: s.cor }} />
+                    {s.nome}
                   </Link>
-                ))}
-              </div>
-            </MegaPainel>
-          </div>
-
-          <div className="group relative">
-            <button
-              type="button"
-              className="flex h-12 items-center gap-1.5 px-3 text-[1rem] font-medium text-tinta hover:text-roxo"
-              aria-haspopup="true"
-            >
-              {copy.nav.marcas}
-              <Seta />
-            </button>
-            <MegaPainel>
-              {/* só as logos, como na página de marcas; o nome fica no rótulo do link */}
-              <div className="grid grid-cols-5 gap-2">
-                {marcas.slice(0, 15).map((m) => (
-                  <Link
-                    key={m.slug}
-                    href={`/marca/${m.slug}`}
-                    aria-label={m.nome}
-                    className="flex h-14 w-[120px] items-center justify-center rounded-[4px] border border-linha px-2 hover:border-roxo"
-                  >
-                    {m.logo ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={comBase(m.logo)} alt="" loading="lazy" className="max-h-10 max-w-full object-contain" />
-                    ) : (
-                      <span aria-hidden="true" className="text-center text-[0.75rem] font-bold uppercase leading-tight text-[#2b2b2b]">
-                        {m.nome}
-                      </span>
-                    )}
-                  </Link>
-                ))}
-              </div>
+                </li>
+              );
+            })}
+            <li>
               <Link
                 href="/marcas"
-                className="mt-2 block rounded-[4px] px-3 py-2 text-[0.9375rem] font-semibold text-violeta hover:bg-superficie"
+                className="flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-semibold text-vinho underline-offset-4 hover:underline"
               >
-                {copy.nav.todasMarcas} →
+                {t.marcas}
               </Link>
-            </MegaPainel>
-          </div>
-
-          {necessidades.length > 0 && (
-          <div className="group relative">
-            <button
-              type="button"
-              className="flex h-12 items-center gap-1.5 px-3 text-[1rem] font-medium text-tinta hover:text-roxo"
-              aria-haspopup="true"
-            >
-              {copy.nav.necessidades}
-              <Seta />
-            </button>
-            <MegaPainel>
-              <div className="grid grid-cols-2 gap-1">
-                {necessidades.map((n) => (
-                  <Link
-                    key={n.slug}
-                    href={`/necessidade/${n.slug}`}
-                    className="rounded-[4px] px-3 py-2 text-[0.9375rem] text-tinta hover:bg-superficie"
-                  >
-                    {n.nome}
-                  </Link>
-                ))}
-              </div>
-            </MegaPainel>
-          </div>
-          )}
-
-          {/* a loja profissional tem duas pílulas à direita: cabem 3 categorias */}
-          {categorias.slice(0, LOJA.b2b ? 3 : 4).map((c) => (
-            <Link
-              key={c.slug}
-              href={`/categoria/${c.slug}`}
-              className="hidden h-12 items-center whitespace-nowrap px-3 text-[1rem] font-medium text-grafite hover:text-roxo xl:flex"
-            >
-              {c.nome}
-            </Link>
-          ))}
-
-          {/* destaques à direita — a pílula cheia é "Marcas Profissionais"
-              (design system); na loja profissional a cheia leva às linhas
-              profissionais (ou ao cadastro, se o preço é fechado) */}
-          <div className="ml-auto flex items-center gap-2">
-            <Link
-              href="/busca/?q=mais+vendidos"
-              className="hidden h-12 items-center whitespace-nowrap px-3 text-[1rem] font-medium text-grafite hover:text-roxo xl:flex"
-            >
-              {copy.header.destaques.maisVendidos}
-            </Link>
-            <Link
-              href="/marcas"
-              className={`whitespace-nowrap rounded-[40px] px-4 py-1.5 text-[0.875rem] font-medium ${
-                LOJA.b2b
-                  ? "border border-roxo text-roxo hover:bg-roxo-claro"
-                  : "bg-roxo text-white hover:bg-roxo-escuro"
-              }`}
-            >
-              {copy.header.destaques.marcasProfissionais}
-            </Link>
-            {LOJA.b2b && (
-              <Link
-                href={LOJA.precoFechado ? "/profissional" : "/categorias"}
-                className="whitespace-nowrap rounded-[40px] bg-roxo px-4 py-1.5 text-[0.875rem] font-medium text-white hover:bg-roxo-escuro"
-              >
-                {copy.header.destaques.liberarPrecos}
-              </Link>
-            )}
-          </div>
+            </li>
+          </ul>
         </div>
       </nav>
 
-      {/* drawer de navegação mobile */}
-      {menuMobileAberto && (
-        <nav
-          aria-label="Navegação principal"
-          className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t border-linha bg-white pb-4 lg:hidden"
-        >
-          <div className="container-bn flex flex-col gap-4 pt-3">
+      {/* a gaveta vai para o <body>: o desfoque do topo prenderia o "fixed" dentro dele */}
+      {menuAberto &&
+        createPortal(
+          <MenuGaveta
+            aoFechar={() => {
+              setMenuAberto(false);
+              botaoMenu.current?.focus();
+            }}
+            rotuloConta={usuario ? copy.conta.ola(usuario.nome) : copy.conta.entrar}
+            totalFavoritos={totalFavoritos}
+          />,
+          document.body,
+        )}
+    </header>
+  );
+}
+
+function MenuGaveta({
+  aoFechar,
+  rotuloConta,
+  totalFavoritos,
+}: {
+  aoFechar: () => void;
+  rotuloConta: string;
+  totalFavoritos: number;
+}) {
+  const fechar = useRef<HTMLButtonElement>(null);
+  const painel = useRef<HTMLDivElement>(null);
+  // a função muda a cada render do topo: guardada numa ref, o efeito roda uma vez só
+  const aoFecharRef = useRef(aoFechar);
+  aoFecharRef.current = aoFechar;
+
+  useEffect(() => {
+    fechar.current?.focus();
+    const corpo = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") aoFecharRef.current();
+      // o Tab gira dentro da gaveta enquanto ela está aberta
+      if (e.key === "Tab" && painel.current) {
+        const focaveis = painel.current.querySelectorAll<HTMLElement>("a[href], button");
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primeiro.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.body.style.overflow = corpo;
+      document.removeEventListener("keydown", tecla);
+    };
+  }, []);
+
+  const link = "inline-block rounded-full px-1 py-1.5 text-[1rem] font-medium text-cacau hover:text-vinho";
+
+  return (
+    <div className="fixed inset-0 z-50">
+      <div aria-hidden="true" className="absolute inset-0 bg-cacau/40" onClick={aoFechar} />
+      <div
+        ref={painel}
+        id="menu-cherry"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.menu}
+        className="drawer-slide absolute inset-y-0 left-0 flex w-[min(420px,90vw)] flex-col overflow-y-auto overscroll-contain rounded-r-[32px] bg-creme"
+      >
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <Logo altura={34} />
+          <button
+            ref={fechar}
+            type="button"
+            onClick={aoFechar}
+            aria-label={t.fecharMenu}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-rosa text-vinho hover:bg-chiclete"
+          >
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5 L15 15 M15 5 L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-7 px-5 pb-8 pt-3">
+          {LOJA.loja3d && (
             <Link
-              href="/conta"
-              onClick={() => setMenuMobileAberto(false)}
-              className="flex items-center gap-2.5 rounded-[8px] bg-roxo-claro px-3 py-3 text-[0.9375rem] font-semibold text-roxo"
+              href="/loja-3d"
+              onClick={aoFechar}
+              className="flex items-center justify-between gap-3 rounded-[24px] bg-vinho px-5 py-4 text-creme hover:bg-vinho-escuro"
             >
-              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <circle cx="9" cy="6" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M3 15.5 a6 6 0 0 1 12 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              {usuario ? `${copy.conta.ola(usuario.nome)} Ver minha conta` : `${copy.conta.entrar} ou criar conta`}
+              <span className="titulo-cherry text-[1.5rem]">{t.entrarLoja3d}</span>
+              <IconeCubo tamanho={26} />
             </Link>
-            <LinkVersaoMenu aoClicar={() => setMenuMobileAberto(false)} />
-            <ul className="grid grid-cols-2 gap-2 text-[0.875rem]">
-              {[
-                ...(LOJA.b2b ? [{ href: "/profissional", rotulo: atalhos.profissional }] : []),
-                { href: "/conta#pedidos", rotulo: atalhos.pedidos },
-                {
-                  href: "/conta#favoritos",
-                  rotulo: `${atalhos.favoritos}${totalFavoritos > 0 ? ` (${totalFavoritos})` : ""}`,
-                },
-                { href: "/atendimento", rotulo: atalhos.atendimento },
-              ].map((a) => (
-                <li key={a.href}>
+          )}
+
+          <nav aria-label={t.secoes}>
+            <ul className="grid grid-cols-2 gap-2">
+              {secoesMenu.map((s) => (
+                <li key={s.slug}>
                   <Link
-                    href={a.href}
-                    onClick={() => setMenuMobileAberto(false)}
-                    className="block rounded-[4px] border border-linha px-3 py-2.5 text-tinta hover:bg-superficie"
+                    href={`/categoria/${s.slug}`}
+                    onClick={aoFechar}
+                    className="flex h-[72px] items-end rounded-[20px] px-4 pb-3 transition-transform hover:-translate-y-0.5"
+                    style={{ background: s.cor }}
                   >
-                    {a.rotulo}
+                    <span className="titulo-cherry text-[1.1875rem] leading-tight text-cacau">{s.nome}</span>
                   </Link>
                 </li>
               ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-vinho">{t.marcas}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {marcasMenu.map((m) => (
+                <li key={m.slug}>
+                  <Link
+                    href={`/marca/${m.slug}`}
+                    onClick={aoFechar}
+                    className="inline-flex h-9 items-center rounded-full border border-vinho/15 bg-white px-3.5 text-[0.875rem] font-medium text-cacau hover:border-vinho"
+                  >
+                    {m.nome}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/marcas" onClick={aoFechar} className="mt-3 inline-block text-[0.9375rem] font-semibold text-vinho hover:underline">
+              {t.todasMarcas} →
+            </Link>
+          </div>
+
+          <div>
+            <p className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-vinho">{t.ajuda}</p>
+            <ul className="mt-2 flex flex-col">
+              <li>
+                <Link href="/conta" onClick={aoFechar} className={link}>
+                  {rotuloConta}
+                </Link>
+              </li>
+              <li>
+                <Link href="/conta#pedidos" onClick={aoFechar} className={link}>
+                  {atalhos.pedidos}
+                </Link>
+              </li>
+              <li>
+                <Link href="/conta#favoritos" onClick={aoFechar} className={link}>
+                  {atalhos.favoritos}
+                  {totalFavoritos > 0 && <span className="num"> ({totalFavoritos})</span>}
+                </Link>
+              </li>
+              <li>
+                <Link href="/atendimento" onClick={aoFechar} className={link}>
+                  {atalhos.atendimento}
+                </Link>
+              </li>
               {NEGOCIO.whatsapp && (
                 <li>
-                  <a
-                    href={linkWhatsapp(NEGOCIO.whatsapp)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-[4px] border border-linha px-3 py-2.5 text-tinta hover:bg-superficie"
-                  >
-                    <IconeWhatsapp />
+                  <a href={linkWhatsapp(NEGOCIO.whatsapp)} target="_blank" rel="noopener noreferrer" className={link}>
                     {atalhos.whatsapp}
                   </a>
                 </li>
               )}
             </ul>
-            <Link
-              href="/"
-              onClick={() => setMenuMobileAberto(false)}
-              className="block rounded-[4px] px-2 py-2.5 text-[0.9375rem] font-semibold text-tinta hover:bg-superficie"
-            >
-              {copy.nav.inicio}
-            </Link>
-            <div>
-              <p className="pb-1 text-[0.75rem] font-semibold uppercase tracking-wide text-cinza">
-                {copy.nav.categorias}
-              </p>
-              {categorias.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/categoria/${c.slug}`}
-                  onClick={() => setMenuMobileAberto(false)}
-                  className="block rounded-[4px] px-2 py-2.5 text-[0.9375rem] text-tinta hover:bg-superficie"
-                >
-                  {c.nome}
-                </Link>
-              ))}
-            </div>
-            <div>
-              <p className="pb-1 text-[0.75rem] font-semibold uppercase tracking-wide text-cinza">
-                {copy.nav.marcas}
-              </p>
-              {marcas.slice(0, 15).map((m) => (
-                <Link
-                  key={m.slug}
-                  href={`/marca/${m.slug}`}
-                  onClick={() => setMenuMobileAberto(false)}
-                  className="block rounded-[4px] px-2 py-2.5 text-[0.9375rem] text-tinta hover:bg-superficie"
-                >
-                  {m.nome}
-                </Link>
-              ))}
-              <Link
-                href="/marcas"
-                onClick={() => setMenuMobileAberto(false)}
-                className="block rounded-[4px] px-2 py-2.5 text-[0.9375rem] font-semibold text-violeta hover:bg-superficie"
-              >
-                {copy.nav.todasMarcas} →
-              </Link>
-            </div>
-            {necessidades.length > 0 && (
-            <div>
-              <p className="pb-1 text-[0.75rem] font-semibold uppercase tracking-wide text-cinza">
-                {copy.nav.necessidades}
-              </p>
-              {necessidades.map((n) => (
-                <Link
-                  key={n.slug}
-                  href={`/necessidade/${n.slug}`}
-                  onClick={() => setMenuMobileAberto(false)}
-                  className="block rounded-[4px] px-2 py-2.5 text-[0.9375rem] text-tinta hover:bg-superficie"
-                >
-                  {n.nome}
-                </Link>
-              ))}
-            </div>
-            )}
           </div>
-        </nav>
-      )}
-    </header>
-    </>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function IconeCoracao({ tamanho = 14 }: { tamanho?: number }) {
+function Bolinha({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="num absolute right-0 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-vinho px-1 text-[0.6875rem] font-bold text-white">
+      {children}
+    </span>
+  );
+}
+
+function IconeCubo({ tamanho = 18 }: { tamanho?: number }) {
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 18 18" aria-hidden="true">
+      <path
+        d="M9 1.8 L15.5 5.4 V12.6 L9 16.2 L2.5 12.6 V5.4 Z M2.5 5.4 L9 9 L15.5 5.4 M9 9 V16.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconeConta() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="6" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3 15.5 a6 6 0 0 1 12 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconeCoracao() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
       <path
         d="M9 15.5 C3.5 12 2 9.3 2 6.8 A3.6 3.6 0 0 1 9 5.2 A3.6 3.6 0 0 1 16 6.8 C16 9.3 14.5 12 9 15.5 Z"
         fill="none"
@@ -456,48 +369,17 @@ function IconeCoracao({ tamanho = 14 }: { tamanho?: number }) {
   );
 }
 
-function IconeWhatsapp() {
+function IconeSacola() {
   return (
-    <svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
       <path
-        d="M9 2 A7 7 0 0 0 3 12.6 L2 16 L5.5 15 A7 7 0 1 0 9 2 Z"
+        d="M3.5 6 H14.5 L13.6 15.2 a1.5 1.5 0 0 1 -1.5 1.3 H5.9 a1.5 1.5 0 0 1 -1.5 -1.3 Z"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
+      <path d="M6.2 6 V5 a2.8 2.8 0 0 1 5.6 0 V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
-  );
-}
-
-function IconeEntrega() {
-  return (
-    <svg width="16" height="14" viewBox="0 0 20 16" aria-hidden="true">
-      <path
-        d="M1.5 3 H12 V11 H1.5 Z M12 6 H15.5 L18.5 9 V11 H12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="5" cy="12.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="15" cy="12.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-function Seta() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-      <path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function MegaPainel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="invisible absolute left-0 top-full z-50 w-max min-w-[520px] max-w-[720px] rounded-b-[8px] border border-t-0 border-linha bg-white p-4 opacity-0 shadow-card transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-      {children}
-    </div>
   );
 }

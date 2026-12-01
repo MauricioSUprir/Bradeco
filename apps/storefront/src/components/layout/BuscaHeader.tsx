@@ -71,7 +71,7 @@ export function BuscaHeader() {
     <div ref={raiz} className="relative w-full max-w-2xl">
       {/* design system: campo cinza claro, raio 8, lupa à direita (é o botão
           de buscar) — sem borda, a borda só aparece no foco */}
-      <div className="flex items-center rounded-[8px] border border-transparent bg-campo pl-4 focus-within:border-violeta">
+      <div className="flex items-center rounded-full border border-vinho/15 bg-white pl-5 transition-colors focus-within:border-vinho hover:border-vinho/30">
         <input
           type="search"
           role="combobox"
@@ -92,7 +92,7 @@ export function BuscaHeader() {
           type="button"
           onClick={irParaBusca}
           aria-label={copy.header.buscar}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-tinta hover:text-roxo"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cacau hover:text-vinho"
         >
           <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -105,7 +105,7 @@ export function BuscaHeader() {
         <div
           id="busca-sugestoes"
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-[8px] border border-linha bg-white shadow-drawer"
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-[20px] border border-linha bg-white shadow-drawer"
         >
           {atalhos.length > 0 && (
             <ul className="border-b border-linha py-1">

@@ -1,106 +1,108 @@
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { MEIOS_PAGAMENTO } from "@/lib/preco";
+import { MENU_SECOES, obterSecao } from "@/lib/catalogo/secoes";
 import { Logo } from "./Logo";
 import { NEGOCIO, enderecoEmLinha, linkWhatsapp } from "@/lib/negocio";
 import { BotaoPreferenciasCookies } from "@/components/rastreio/AvisoCookies";
 
+const t = copy.cherry.rodape;
+const r = copy.rodape;
+
+/**
+ * Rodapé da Cherry: bloco vinho de cantos redondos, a frase da marca grande,
+ * as seções, a ajuda e o institucional, e no fim o "Cherry" de ponta a ponta,
+ * em rosa, como assinatura.
+ */
 export function Footer() {
+  const secoes = MENU_SECOES.slice(0, 8).map((s) => obterSecao(s)!);
+  const link = "text-creme/85 hover:text-white hover:underline underline-offset-4";
+  const titulo = "text-[0.75rem] font-bold uppercase tracking-[0.14em] text-rosa";
   return (
-    <footer className="mt-16 border-t border-linha bg-superficie">
-      <div className="container-bn grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <Logo altura={34} />
-          <p className="mt-3 max-w-[28ch] text-[0.875rem] leading-relaxed text-grafite">
-            {copy.marca.slogan}
-          </p>
-          {/* contato de verdade, clicável, com o tempo de resposta na frente */}
-          <ul className="mt-4 space-y-1.5 text-[0.8125rem] text-grafite">
-            {NEGOCIO.whatsapp && NEGOCIO.whatsappVisivel && (
+    <footer className="mt-24 overflow-hidden rounded-t-[40px] bg-vinho text-creme md:rounded-t-[64px]">
+      <div className="container-bn pt-14 md:pt-20">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
+          <div>
+            <p className="titulo-cherry text-[clamp(2.25rem,4.5vw,3.5rem)] text-creme">{t.frase}</p>
+            <p className="mt-4 max-w-[34ch] text-[1rem] leading-relaxed text-creme/85">{t.texto}</p>
+            <ul className="mt-6 space-y-1.5 text-[0.875rem]">
+              <li className={titulo}>{t.contato}</li>
+              {NEGOCIO.whatsapp && NEGOCIO.whatsappVisivel && (
+                <li>
+                  <a href={linkWhatsapp(NEGOCIO.whatsapp, "Olá! Vim pelo site.")} target="_blank" rel="noopener noreferrer" className={`num ${link}`}>
+                    WhatsApp {NEGOCIO.whatsappVisivel}
+                  </a>
+                </li>
+              )}
               <li>
-                <a
-                  href={linkWhatsapp(NEGOCIO.whatsapp, `Olá! Vim pelo site.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="num hover:text-roxo"
-                >
-                  WhatsApp {NEGOCIO.whatsappVisivel}
+                <a href={`mailto:${NEGOCIO.email}`} className={link}>
+                  {NEGOCIO.email}
                 </a>
               </li>
-            )}
-            <li>
-              <a href={`mailto:${NEGOCIO.email}`} className="hover:text-roxo">
-                {NEGOCIO.email}
-              </a>
-            </li>
-            <li className="text-cinza">{NEGOCIO.horario}</li>
-            <li className="text-cinza">{NEGOCIO.promessaResposta}</li>
-          </ul>
-          <p className="mt-4 text-[0.75rem] leading-relaxed text-cinza">
-            {copy.rodape.cnpj}
-            <br />
-            {NEGOCIO.endereco ? enderecoEmLinha(NEGOCIO.endereco) : NEGOCIO.regiao}
-          </p>
-        </div>
+              <li className="text-creme/75">{NEGOCIO.horario}</li>
+              <li className="text-creme/75">{NEGOCIO.promessaResposta}</li>
+            </ul>
+          </div>
 
-        <nav aria-label={copy.rodape.institucional}>
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
-            {copy.rodape.institucional}
-          </p>
-          <ul className="mt-3 space-y-2 text-[0.875rem]">
-            <li><Link className="text-grafite hover:text-roxo" href="/institucional/quem-somos">{copy.rodape.quemSomos}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/institucional/politica-de-privacidade">{copy.rodape.politicaPrivacidade}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/institucional/termos-de-uso">{copy.rodape.termosUso}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/institucional/politica-de-entrega">{copy.rodape.politicaEntrega}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/institucional/trocas-e-devolucoes">{copy.rodape.trocasDevolucoes}</Link></li>
-            <li><BotaoPreferenciasCookies className="text-left text-grafite hover:text-roxo" /></li>
-          </ul>
-        </nav>
-
-        <nav aria-label={copy.rodape.ajuda}>
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
-            {copy.rodape.ajuda}
-          </p>
-          <ul className="mt-3 space-y-2 text-[0.875rem]">
-            <li><Link className="text-grafite hover:text-roxo" href="/atendimento">{copy.rodape.faq}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/atendimento#contato">{copy.rodape.contato}</Link></li>
-            <li><Link className="text-grafite hover:text-roxo" href="/conta">{copy.rodape.rastrearPedido}</Link></li>
-          </ul>
-        </nav>
-
-        <div>
-          {MEIOS_PAGAMENTO.length > 0 && (
-            <>
-              <p className="mb-3 text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
-                {copy.rodape.pagamento}
-              </p>
-              <ul className="mb-5 flex flex-wrap gap-2" aria-label={copy.rodape.meiosAceitos}>
-                {MEIOS_PAGAMENTO.map((meio) => (
-                  <li
-                    key={meio}
-                    className="rounded-[4px] border border-linha bg-superficie px-2.5 py-1 text-[0.75rem] font-medium text-grafite"
-                  >
-                    {meio}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            <nav aria-label={t.secoes}>
+              <p className={titulo}>{t.secoes}</p>
+              <ul className="mt-4 space-y-2.5 text-[0.9375rem]">
+                {secoes.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/categoria/${s.slug}`} className={`inline-flex items-center gap-2 ${link}`}>
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: s.cor }} />
+                      {s.nome}
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </>
-          )}
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-wide text-tinta">
-            {copy.rodape.seguranca}
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            <li className="rounded-[4px] border border-linha bg-superficie px-2.5 py-1 text-[0.75rem] font-medium text-grafite">
-              🔒 SSL
-            </li>
-            <li className="rounded-[4px] border border-linha bg-superficie px-2.5 py-1 text-[0.75rem] font-medium text-grafite">
-              ✓ {copy.pdp.distribuidorAutorizado}
-            </li>
+            </nav>
+            <nav aria-label={r.ajuda}>
+              <p className={titulo}>{r.ajuda}</p>
+              <ul className="mt-4 space-y-2.5 text-[0.9375rem]">
+                <li><Link className={link} href="/atendimento">{r.faq}</Link></li>
+                <li><Link className={link} href="/atendimento#contato">{r.contato}</Link></li>
+                <li><Link className={link} href="/conta">{r.rastrearPedido}</Link></li>
+                <li><Link className={link} href="/loja-3d">{copy.cherry.topo.loja3d}</Link></li>
+                <li><Link className={link} href="/marcas">{copy.cherry.topo.marcas}</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label={r.institucional}>
+              <p className={titulo}>{r.institucional}</p>
+              <ul className="mt-4 space-y-2.5 text-[0.9375rem]">
+                <li><Link className={link} href="/institucional/quem-somos">{r.quemSomos}</Link></li>
+                <li><Link className={link} href="/institucional/politica-de-privacidade">{r.politicaPrivacidade}</Link></li>
+                <li><Link className={link} href="/institucional/termos-de-uso">{r.termosUso}</Link></li>
+                <li><Link className={link} href="/institucional/politica-de-entrega">{r.politicaEntrega}</Link></li>
+                <li><Link className={link} href="/institucional/trocas-e-devolucoes">{r.trocasDevolucoes}</Link></li>
+                <li><BotaoPreferenciasCookies className={`text-left ${link}`} /></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        {MEIOS_PAGAMENTO.length > 0 && (
+          <ul className="mt-10 flex flex-wrap gap-2" aria-label={r.meiosAceitos}>
+            {MEIOS_PAGAMENTO.map((meio) => (
+              <li key={meio} className="rounded-full border border-creme/30 px-3 py-1 text-[0.75rem] font-semibold">
+                {meio}
+              </li>
+            ))}
           </ul>
+        )}
+
+        <div className="mt-12 flex flex-col gap-2 border-t border-creme/20 pt-6 text-[0.75rem] text-creme/75 md:flex-row md:justify-between">
+          <p>
+            {r.cnpj} · {NEGOCIO.endereco ? enderecoEmLinha(NEGOCIO.endereco) : NEGOCIO.regiao}
+          </p>
+          <p>{r.direitos}</p>
         </div>
       </div>
-      <div className="border-t border-linha py-4">
-        <p className="container-bn text-[0.75rem] text-cinza">{copy.rodape.direitos}</p>
+
+      {/* assinatura: o logo de ponta a ponta, cortado embaixo */}
+      <div aria-hidden="true" className="container-bn mt-10 flex select-none justify-center">
+        <Logo className="w-full max-w-[880px] translate-y-[8%] text-rosa/90" classeSvg="block h-auto w-full" />
       </div>
     </footer>
   );

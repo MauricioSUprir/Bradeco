@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * Carrossel de cards da home (design system, "Paginação de carrossel"):
- * rolagem lateral com encaixe, setas quadradas de borda azul e raio 4 no
- * computador. No celular é o dedo que arrasta — as setas somem.
+ * Carrossel de cards: rolagem lateral com encaixe e, no computador, setas
+ * redondas à direita. No celular é o dedo que arrasta — as setas somem.
  */
 import { useEffect, useRef, useState } from "react";
 import { copy } from "@/lib/copy";
@@ -41,11 +40,11 @@ export function Prateleira({ rotulo, children }: { rotulo: string; children: Rea
       <ul
         ref={trilho}
         aria-label={rotulo}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] md:mx-0 md:gap-5 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ul>
-      <div className="mt-4 hidden justify-center gap-2 md:flex">
+      <div className="mt-5 hidden justify-end gap-2 md:flex">
         <SetaPrateleira sentido={-1} desativada={inicio} aoClicar={() => rolar(-1)} />
         <SetaPrateleira sentido={1} desativada={fim} aoClicar={() => rolar(1)} />
       </div>
@@ -55,7 +54,7 @@ export function Prateleira({ rotulo, children }: { rotulo: string; children: Rea
 
 /** cada card da prateleira: largura do doc (264px) no computador, ~meia tela no celular */
 export function ItemPrateleira({ children }: { children: React.ReactNode }) {
-  return <li className="flex w-[calc(50%-6px)] shrink-0 snap-start sm:w-[240px] lg:w-[264px]">{children}</li>;
+  return <li className="flex w-[calc(50%-8px)] shrink-0 snap-start sm:w-[236px] lg:w-[256px]">{children}</li>;
 }
 
 function SetaPrateleira({
@@ -73,7 +72,7 @@ function SetaPrateleira({
       onClick={aoClicar}
       disabled={desativada}
       aria-label={sentido === 1 ? copy.home.prateleiraProxima : copy.home.prateleiraAnterior}
-      className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-violeta bg-white text-violeta hover:bg-violeta-claro disabled:border-linha disabled:text-cinza disabled:hover:bg-white"
+      className="flex h-11 w-11 items-center justify-center rounded-full border border-cacau/20 bg-white text-cacau transition-colors hover:border-vinho hover:bg-vinho hover:text-white disabled:border-linha disabled:text-cinza disabled:hover:bg-white"
     >
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path

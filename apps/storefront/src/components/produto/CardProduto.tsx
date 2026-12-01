@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { notaMedia, obterMarca, temEstoque } from "@/lib/catalogo/consultas";
+import { corDoProduto } from "@/lib/catalogo/secoes";
+import { fotoNoBranco } from "@/lib/catalogo/fotos";
 import { useProdutoAjustado } from "@/lib/catalogo/useProdutoAjustado";
 import type { Produto } from "@/lib/catalogo/tipos";
-import { DESCONTO_PIX_PCT, TEM_DESCONTO_PIX, formatarPreco, parcelamento, percentualDesconto, precoPix } from "@/lib/preco";
+import { TEM_DESCONTO_PIX, formatarPreco, parcelamento, percentualDesconto, precoPix } from "@/lib/preco";
 import { useCarrinho } from "@/lib/carrinho/contexto";
 import { PrecoProtegido } from "@/components/b2b/PrecoProtegido";
 import { BotaoFavorito } from "./BotaoFavorito";
@@ -18,20 +20,19 @@ export function urlProduto(produto: Produto): string {
 }
 
 /**
- * CardProduto — anatomia do design system (seção "Card de produto"):
- * selo dourado de desconto e coração no topo, foto em fundo branco com
- * "+ N opções", MARCA em caixa alta, nome em 2 linhas, estrelas, preço
- * De/Por, preço Pix em destaque com "ou R$ X no cartão", e botão
- * "Adicionar" de largura total.
+ * Card de produto da Cherry (1º/12/2026): a foto fica dentro de um arco (o
+ * topo redondo da cereja) pintado com a cor da seção do produto, e o fundo
+ * branco da foto some no "multiply". Embaixo: MARCA pequena em vinho, nome em
+ * duas linhas, preço na serifa da marca e o botão redondo de sacola.
  *
- * O card é um <article>: o link cobre foto e texto; o coração e o botão ficam
- * fora do link (botão dentro de link é HTML inválido). Produto com mais de uma
- * opção leva à página dele em vez de adicionar uma opção às cegas. Com preço
- * fechado (LOJA.precoFechado) preço e botão só aparecem com o CNPJ aprovado (PrecoProtegido).
- * Após a hidratação aplica os ajustes manuais do admin (editar/excluir).
+ * Dois links para a mesma página: o da foto sai do Tab (tabIndex -1, oculto
+ * do leitor de tela) e o do nome é o principal. O coração e o botão ficam
+ * fora dos links (botão dentro de link é HTML inválido). Produto com mais de
+ * uma opção leva à página dele em vez de adicionar uma opção às cegas. Com
+ * preço fechado (LOJA.precoFechado) preço e botão só aparecem com o CNPJ
+ * aprovado (PrecoProtegido). Após a hidratação aplica os ajustes do admin.
  *
- * `deitado` (loja 3D no celular): a foto vai para o lado do texto, para o
- * card caber embaixo (ou do lado) da tela sem tampar a loja.
+ * `deitado` (loja 3D no celular): a foto vai para o lado do texto.
  */
 export function CardProduto({
   produto: produtoBase,
@@ -64,83 +65,85 @@ export function CardProduto({
   const parcela = parcelamento(variante.precoPor);
   const alt = `${marca?.nome ?? ""} ${produto.titulo} ${variante.tituloVariacao}`.trim();
   const url = urlProduto(produto);
-
+  const cor = corDoProduto(produto.categorias);
+  // foto com fundo cinza, colorido ou de ambiente não some no "multiply":
+  // entra recortada, como um cartão branco dentro do arco
+  const recortada = !fotoNoBranco(produto);
 
   return (
-    <article
-      className={`revelar group relative flex flex-col rounded-[8px] border border-roxo/25 bg-white transition-colors hover:border-roxo/60 ${deitado ? "p-3" : "p-4"}`}
-    >
-      <div className="absolute right-3 top-3 z-10">
-        <BotaoFavorito slug={produto.slug} />
+    <article className={`revelar group relative flex w-full ${deitado ? "flex-row gap-3 rounded-[24px] bg-white p-3" : "flex-col"}`}>
+      {/* foto no arco da cor da seção */}
+      <div
+        className={`relative shrink-0 overflow-hidden ${deitado ? "w-[92px] rounded-[18px]" : "arco"}`}
+        style={{ background: cor }}
+      >
+        <Link href={url} tabIndex={-1} aria-hidden="true" className={`block ${deitado ? "p-2" : "px-[11%] pb-[9%] pt-[13%]"}`}>
+          <div
+            className={`transition-transform duration-300 ease-out group-hover:scale-[1.05] ${
+              recortada ? "overflow-hidden rounded-[18px]" : "foto-sobre-cor"
+            } ${disponivel ? "" : "opacity-50 grayscale"}`}
+          >
+            <ImagemProduto produto={produto} alt="" prioridade={prioridade} />
+          </div>
+        </Link>
+        {desconto !== null && disponivel && (
+          <span className="num absolute bottom-3 left-3 rounded-full bg-vinho px-2.5 py-1 text-[0.75rem] font-bold leading-none text-white">
+            -{desconto}%
+          </span>
+        )}
+        {!disponivel && !deitado && (
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-cacau/85 px-3 py-1 text-[0.75rem] font-semibold text-white">
+            {variante.precoPor > 0 ? copy.card.esgotado : copy.card.emBreve}
+          </span>
+        )}
+        {!deitado && (
+          <div className="absolute bottom-2.5 right-2.5 z-10">
+            <BotaoFavorito slug={produto.slug} />
+          </div>
+        )}
       </div>
 
-      <Link href={url} className={`flex grow rounded-[4px] ${deitado ? "flex-row gap-3" : "flex-col"}`}>
-        <div className={deitado ? "relative w-[92px] shrink-0" : "relative"}>
-          <div className="absolute left-0 top-0 z-10 flex flex-col items-start gap-1">
-            {desconto !== null && disponivel && (
-              <span className="rounded-[4px] bg-selo px-1 py-0.5 text-[0.6875rem] font-medium leading-none text-tinta num">
-                -{desconto}%
-              </span>
-            )}
-          </div>
-          <div className={disponivel ? "" : "opacity-45 grayscale"}>
-            <ImagemProduto produto={produto} alt={alt} prioridade={prioridade} />
-          </div>
-          {!disponivel && (
-            <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-[40px] bg-tinta/80 px-3 py-1 text-[0.75rem] font-medium text-white">
-              {variante.precoPor > 0 ? copy.card.esgotado : copy.card.emBreve}
+      <div className={`flex grow flex-col ${deitado ? "min-w-0 pr-8" : "mt-3.5 px-1"}`}>
+        <span className="text-[0.6875rem] font-bold uppercase leading-tight tracking-[0.12em] text-vinho">
+          {marca?.nome}
+          {produto.lancamento && <span className="ml-2 rounded-full bg-rosa px-2 py-0.5 tracking-normal normal-case">{copy.card.lancamento}</span>}
+        </span>
+        <Link href={url} className="mt-1 rounded-[6px] after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-4">
+          <h3 className="line-clamp-2 min-h-[2.7em] text-[0.9375rem] font-medium leading-[1.35] text-cacau group-hover:text-vinho">
+            {produto.titulo}
+          </h3>
+        </Link>
+
+        <div className="mt-1 flex min-h-[1.125rem] items-center gap-2 text-[0.75rem] text-cinza">
+          {disponivel && temOpcoes && (
+            <span className="num">
+              {produto.variantes.length} {copy.card.opcoes}
             </span>
           )}
-          {disponivel && temOpcoes && (
-            <span className="absolute bottom-1 left-0 z-10 rounded-[4px] bg-white/95 px-1.5 py-0.5 text-[0.75rem] text-grafite num">
-              + {produto.variantes.length} {copy.card.opcoes}
+          {/* nota só com ≥ 3 avaliações — docs/03 */}
+          {total >= 3 && (
+            <span className="inline-flex items-center gap-1">
+              <NotaEstrelas nota={media} tamanho={12} />
+              <span className="sr-only">{copy.card.nota(media.toFixed(1).replace(".", ","))}</span>
+              <span className="num">({total})</span>
             </span>
           )}
         </div>
 
-        <div className={`flex grow flex-col ${deitado ? "min-w-0 pr-7" : "mt-3"}`}>
-          {produto.lancamento && (
-            <span className="mb-1.5 self-start rounded-[40px] border border-violeta px-2 py-0.5 text-[0.6875rem] font-medium text-violeta">
-              {copy.card.lancamento}
-            </span>
-          )}
-          <span className="text-[0.875rem] font-bold uppercase leading-tight text-tinta">{marca?.nome}</span>
-          <h3 className="mt-0.5 line-clamp-2 min-h-[2.86em] text-[0.875rem] leading-[1.43] text-grafite">
-            {produto.titulo}
-          </h3>
-
-          {/* nota só com ≥ 3 avaliações — docs/03 */}
-          <div className="mt-1 min-h-[1.25rem] text-[0.75rem] text-grafite">
-            {total >= 3 && (
-              <span className="inline-flex items-center gap-1">
-                <NotaEstrelas nota={media} tamanho={13} />
-                <span className="sr-only">
-                  {copy.card.nota(media.toFixed(1).replace(".", ","))}
-                </span>
-                <span className="num">({total})</span>
-              </span>
-            )}
-          </div>
-
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           {disponivel ? (
-            <div className="mt-1">
-              <PrecoProtegido comLink={false} compacto>
-                {variante.precoDe && variante.precoDe > variante.precoPor ? (
+            <PrecoProtegido comLink={false} compacto>
+              <div className="min-w-0">
+                {variante.precoDe && variante.precoDe > variante.precoPor && (
                   <s className="num block text-[0.75rem] text-cinza">
                     {copy.card.de} {formatarPreco(variante.precoDe)}
                   </s>
-                ) : (
-                  <span className="block min-h-[1.0625rem]" aria-hidden="true" />
                 )}
                 {TEM_DESCONTO_PIX ? (
                   <>
-                    <p className="num text-[1rem] font-bold leading-snug text-roxo">
+                    <p className="num titulo-cherry text-[1.25rem] text-cacau">
                       {formatarPreco(precoPix(variante.precoPor))}{" "}
-                      <span className="text-[0.75rem] font-medium">
-                        {copy.card.noPix}
-                        {/* no celular o card é estreito: o "% OFF" quebrava a linha */}
-                        <span className="hidden sm:inline"> {DESCONTO_PIX_PCT}% OFF</span>
-                      </span>
+                      <span className="font-texto text-[0.75rem] font-semibold tracking-normal">{copy.card.noPix}</span>
                     </p>
                     <p className="num text-[0.75rem] text-grafite">
                       {copy.card.ouNoCartao(formatarPreco(variante.precoPor))}
@@ -153,42 +156,48 @@ export function CardProduto({
                     </p>
                   </>
                 ) : (
-                  // sem regra de pagamento definida: um preço só, sem promessa de Pix ou parcela
-                  <p className="num text-[1rem] font-bold leading-snug text-roxo">{formatarPreco(variante.precoPor)}</p>
+                  <p className="num titulo-cherry text-[1.25rem] text-cacau">{formatarPreco(variante.precoPor)}</p>
                 )}
-              </PrecoProtegido>
-            </div>
+              </div>
+            </PrecoProtegido>
           ) : (
-            <p className="mt-1 text-[0.875rem] text-cinza">{copy.pdp.aviseMe}</p>
+            <p className="text-[0.8125rem] text-cinza">{copy.pdp.aviseMe}</p>
+          )}
+
+          {disponivel && (
+            <PrecoProtegido comLink={false} compacto oculto>
+              {temOpcoes ? (
+                <Link
+                  href={url}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cacau/20 bg-white text-cacau transition-colors hover:border-vinho hover:bg-vinho hover:text-white"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => carrinho.adicionar(produto.slug, variante.sku, 1, abrirSacola)}
+                  aria-label={`${copy.card.adicionar} ${alt}`}
+                  className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-vinho text-white transition-colors hover:bg-vinho-escuro"
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M3.5 6 H14.5 L13.6 15.2 a1.5 1.5 0 0 1 -1.5 1.3 H5.9 a1.5 1.5 0 0 1 -1.5 -1.3 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    <path d="M6.2 6 V5 a2.8 2.8 0 0 1 5.6 0 V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </button>
+              )}
+            </PrecoProtegido>
           )}
         </div>
-      </Link>
-
-      {disponivel && (
-        <PrecoProtegido comLink={false} compacto oculto>
-          {temOpcoes ? (
-            <Link
-              href={url}
-              tabIndex={-1}
-              className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[4px] border border-roxo text-[1rem] font-medium text-roxo hover:bg-roxo-claro"
-            >
-              {copy.card.verOpcoes}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => carrinho.adicionar(produto.slug, variante.sku, 1, abrirSacola)}
-              aria-label={`${copy.card.adicionar} ${alt}`}
-              className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[4px] bg-roxo text-[1rem] font-medium text-white hover:bg-roxo-escuro"
-            >
-              <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M3.5 6 H14.5 L13.6 15.2 a1.5 1.5 0 0 1 -1.5 1.3 H5.9 a1.5 1.5 0 0 1 -1.5 -1.3 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                <path d="M6.2 6 V5 a2.8 2.8 0 0 1 5.6 0 V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              {copy.card.adicionar}
-            </button>
-          )}
-        </PrecoProtegido>
+      </div>
+      {deitado && (
+        <div className="absolute right-2 top-2 z-10">
+          <BotaoFavorito slug={produto.slug} />
+        </div>
       )}
     </article>
   );

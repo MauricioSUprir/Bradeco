@@ -17,6 +17,8 @@ import { registrarSkusDoHub } from "./estoque-vivo";
 import { normalizar as normalizarBusca, pesquisar, type FonteBusca, type ResultadoBusca } from "./busca";
 import { LOJA, ajustarPrecoLoja } from "@/lib/loja";
 import { ehCategoriaML, normalizarCategorias } from "./categorias-ml";
+import { SECOES, corrigirCategorias, obterSecao, secoesDoProduto } from "./secoes";
+import { tonsDoProduto } from "./tons";
 import { comBase } from "@/lib/caminho";
 import type { Categoria, CategoriaSlug, Marca, Necessidade, Produto } from "./tipos";
 
@@ -78,20 +80,44 @@ if (LOJA.multiplicadorPreco !== 1) {
 }
 
 // categorias com o código do Mercado Livre viram a categoria certa da loja
+// e as seções da Cherry (Lábios, Olhos, Rosto, Shampoo...) entram depois das
+// do Hub: a primeira categoria continua sendo a do Hub (feed, loja 3D, trilha)
 if (usaHub) {
-  for (const p of hub.produtos) p.categorias = normalizarCategorias(p.categorias) as CategoriaSlug[];
+  for (const p of hub.produtos) {
+    const doHub = corrigirCategorias(p.titulo, normalizarCategorias(p.categorias));
+    p.categorias = [...doHub, ...secoesDoProduto(p.titulo, doHub)] as CategoriaSlug[];
+  }
 }
 
 export const catalogoReal = usaHub;
 // o JSON traz a descrição no molde "Seleção de X com curadoria BeautyNow." —
 // a mesma frase em toda categoria, com o nome de outra loja. Aqui vira uma
 // linha curta e sem jargão, com o nome certo da casa
-const categorias: Categoria[] = (usaHub ? hub.categorias : categoriasDemo).filter((c) => !ehCategoriaML(c.slug)).map((c) => ({
-  ...c,
-  descricao: c.descricao
-    .replace(/^Seleção de (.+) com curadoria BeautyNow\.$/i, "Nossa seleção de $1.")
-    .replace(/curadoria BeautyNow/g, `curadoria ${LOJA.nome}`),
-}));
+// (as categorias do Hub ganham o nome e a frase da seção da Cherry, quando há)
+const categorias: Categoria[] = (usaHub ? hub.categorias : categoriasDemo).filter((c) => !ehCategoriaML(c.slug)).map((c) => {
+  const secao = obterSecao(c.slug);
+  if (secao) return { ...c, nome: secao.nome, descricao: secao.descricao };
+  return {
+    ...c,
+    descricao: c.descricao
+      .replace(/^Seleção de (.+) com curadoria BeautyNow\.$/i, "Nossa seleção de $1.")
+      .replace(/curadoria BeautyNow/g, `curadoria ${LOJA.nome}`),
+  };
+});
+/**
+ * Seções derivadas (Lábios, Olhos, Shampoo e condicionador...): viram página
+ * de categoria como as do Hub. Só entram as que têm produto.
+ */
+const secoesDerivadas: Categoria[] = usaHub
+  ? SECOES.filter((s) => s.regra && hub.produtos.some((p) => p.categorias.includes(s.slug))).map((s) => ({
+      slug: s.slug,
+      nome: s.nome,
+      descricao: s.descricao,
+    }))
+  : [];
+/** todas as páginas de categoria: as do Hub e as seções da Cherry */
+const todasCategorias: Categoria[] = [...categorias, ...secoesDerivadas];
+
 // mesma história das marcas: "Produtos X com garantia de originalidade
 // BeautyNow." repetido marca a marca, e com o nome de outra loja
 const marcas: Marca[] = (usaHub ? hub.marcas : marcasDemo).map((m) => ({
@@ -121,7 +147,7 @@ export function obterMarca(slug: string): Marca | undefined {
 }
 
 export function obterCategoria(slug: string) {
-  return categorias.find((c) => c.slug === slug);
+  return todasCategorias.find((c) => c.slug === slug);
 }
 
 export function obterNecessidade(slug: string) {
@@ -130,6 +156,13 @@ export function obterNecessidade(slug: string) {
 
 export function produtosPorCategoria(slug: CategoriaSlug): Produto[] {
   return produtos.filter((p) => p.categorias.includes(slug));
+}
+
+/** batons e afins de uma família de cor ("Encontre seu tom") */
+export function produtosDoTom(slug: string): Produto[] {
+  return produtos.filter(
+    (p) => p.categorias.includes("labios") && tonsDoProduto(p.titulo, p.variantes.map((v) => v.tituloVariacao)).includes(slug)
+  );
 }
 
 export function produtosPorMarca(slug: string): Produto[] {
@@ -178,7 +211,7 @@ export function menorPreco(produto: Produto): number {
 
 const fonteBusca: FonteBusca = {
   nomeMarca: (slug) => marcas.find((m) => m.slug === slug)?.nome ?? slug,
-  nomeCategoria: (slug) => categorias.find((c) => c.slug === slug)?.nome ?? slug,
+  nomeCategoria: (slug) => todasCategorias.find((c) => c.slug === slug)?.nome ?? slug,
 };
 
 /** produtos da busca: os do catálogo com as edições do admin, mais os criados no admin */
@@ -215,8 +248,8 @@ export function atalhosDaBusca(termo: string): { tipo: "marca" | "categoria"; no
   };
   return [
     ...marcas.filter((m) => casa(m.nome, m.slug)).map((m) => ({ tipo: "marca" as const, nome: m.nome, href: `/marca/${m.slug}` })),
-    ...categorias.filter((c) => casa(c.nome, c.slug)).map((c) => ({ tipo: "categoria" as const, nome: c.nome, href: `/categoria/${c.slug}` })),
+    ...todasCategorias.filter((c) => casa(c.nome, c.slug)).map((c) => ({ tipo: "categoria" as const, nome: c.nome, href: `/categoria/${c.slug}` })),
   ].slice(0, 3);
 }
 
-export { categorias, marcas, necessidades, produtos };
+export { categorias, todasCategorias, marcas, necessidades, produtos };

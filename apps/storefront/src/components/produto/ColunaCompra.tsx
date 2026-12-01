@@ -101,7 +101,7 @@ export function ColunaCompra({ produto: produtoBase }: { produto: Produto }) {
         {disponivel ? (
           <>
             <p className="flex items-center gap-2.5">
-              <span className="num text-[1.75rem] font-bold leading-none text-tinta">
+              <span className="num titulo-cherry text-[2.25rem] leading-none text-cacau">
                 {formatarPreco(variante.precoPor)}
               </span>
               {desconto !== null && (

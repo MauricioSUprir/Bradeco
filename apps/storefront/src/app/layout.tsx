@@ -15,19 +15,20 @@ import { Rastreio } from "@/components/rastreio/Rastreio";
 import { SincronizaEstoque } from "@/components/layout/SincronizaEstoque";
 import "./globals.css";
 
-// Fontes da identidade da Cherry Beauty, dentro do projeto (pasta fontes/,
-// licença OFL): o build não depende do Google Fonts.
-// Fraunces (serifa forte) nos títulos e no "Cherry" do logo; Lexend (sem
-// serifa, arredondada e muito legível) no texto, nos botões e no "Beauty".
-const fraunces = localFont({
-  src: [{ path: "./fontes/fraunces-latin.woff2", weight: "600 800", style: "normal" }],
-  variable: "--font-fraunces",
+// Fontes da identidade da Cherry, dentro do projeto (pasta fontes/, licença
+// OFL): o build não depende do Google Fonts.
+// Títulos: Fraunces na versão "macia" (eixo SOFT no máximo), a mesma família
+// de serifa arredondada do "herry" do logo. Texto, botões e preços: Figtree,
+// sem serifa, geométrica e muito legível em tamanho pequeno.
+const titulo = localFont({
+  src: [{ path: "./fontes/fraunces-macia.woff2", weight: "500 900", style: "normal" }],
+  variable: "--font-titulo-cherry",
   display: "swap",
 });
 
-const lexend = localFont({
-  src: [{ path: "./fontes/lexend-latin.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-lexend",
+const texto = localFont({
+  src: [{ path: "./fontes/figtree-latin.woff2", weight: "300 900", style: "normal" }],
+  variable: "--font-texto-cherry",
   display: "swap",
 });
 
@@ -84,7 +85,7 @@ const HOSTS_EXTERNOS = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" data-loja={LOJA_ID} className={`${fraunces.variable} ${lexend.variable}`}>
+    <html lang="pt-BR" data-loja={LOJA_ID} className={`${titulo.variable} ${texto.variable}`}>
       <body>
         {HOSTS_EXTERNOS.map((host) => (
           <link key={host} rel="preconnect" href={host} crossOrigin="" />

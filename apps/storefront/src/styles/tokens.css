@@ -26,9 +26,9 @@
   --bn-oferta: #3E1A8C;
 
   /* Tipografia */
-  --fonte-titulo: var(--font-fraunces), Georgia, serif;
-  --fonte-texto: var(--font-lexend), Arial, sans-serif;
-  --fonte-numero: var(--font-lexend), Arial, sans-serif;
+  --fonte-titulo: var(--font-titulo-cherry), Georgia, serif;
+  --fonte-texto: var(--font-texto-cherry), Arial, sans-serif;
+  --fonte-numero: var(--font-texto-cherry), Arial, sans-serif;
 
   /* Escala tipográfica (mobile → desktop com clamp) */
   --t-hero: clamp(2rem, 5vw, 3.25rem);

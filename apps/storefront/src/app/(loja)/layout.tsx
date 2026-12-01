@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { FaixaCherry } from "@/components/cherry/FaixaCherry";
 import { Footer } from "@/components/layout/Footer";
 import { SincronizaPrecos } from "@/components/layout/SincronizaPrecos";
 import { DrawerCarrinho } from "@/components/carrinho/DrawerCarrinho";
@@ -16,6 +17,7 @@ export default function LayoutLoja({ children }: { children: React.ReactNode }) 
       <DadosDoNegocio />
       <TrilhaNavegacao />
       <SincronizaPrecos />
+      <FaixaCherry />
       <Header />
       <main id="conteudo">{children}</main>
       <Footer />

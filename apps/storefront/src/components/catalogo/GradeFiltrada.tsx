@@ -310,7 +310,7 @@ export function GradeFiltrada({
               type="button"
               onClick={() => setFiltrosAbertosMobile((v) => !v)}
               aria-expanded={filtrosAbertosMobile}
-              className="rounded-[4px] border border-linha px-3 py-2 text-[0.875rem] font-medium lg:hidden"
+              className="h-10 rounded-full border border-cacau/20 bg-white px-4 text-[0.875rem] font-semibold lg:hidden"
             >
               {copy.plp.filtros}
               {temFiltroAtivo && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-roxo" />}
@@ -323,7 +323,7 @@ export function GradeFiltrada({
                 aria-label={copy.plp.ordenar}
                 value={ordenacao}
                 onChange={(e) => atualizarParam("ordem", e.target.value === "relevancia" ? null : e.target.value)}
-                className="h-10 rounded-[4px] border border-linha bg-white px-2 text-[0.875rem]"
+                className="h-10 rounded-full border border-cacau/20 bg-white px-3 text-[0.875rem]"
               >
                 <option value="relevancia">{copy.plp.ordenacao.relevancia}</option>
                 <option value="mais-vendidos">{copy.plp.ordenacao.maisVendidos}</option>
