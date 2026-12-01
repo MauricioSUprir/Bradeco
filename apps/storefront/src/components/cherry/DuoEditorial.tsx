@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { SimboloCereja } from "@/components/marca/SimboloCereja";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 export interface CartaoEditorial {
   sobre: string;
@@ -59,7 +60,7 @@ export function DuoEditorial({ cartoes }: { cartoes: CartaoEditorial[] }) {
                 return (
                   <span key={p.slug} className={`absolute aspect-square overflow-hidden rounded-full bg-white/70 ${pos}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
-                    <img src={p.imagens![0]} alt="" loading="lazy" width={180} height={180} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
+                    <img {...fotoPrincipal(p)} sizes="160px" alt="" loading="lazy" width={180} height={180} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
                   </span>
                 );
               })}

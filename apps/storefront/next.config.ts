@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { existsSync } from "node:fs";
 
 /**
  * STATIC_EXPORT=1 gera o site 100% estático em `out/` (usado para a demo no
@@ -11,7 +12,11 @@ const nextConfig: NextConfig = {
   // BASE_PATH é lido pelo servidor; o <img> comum roda no navegador e precisa
   // do mesmo valor. Derivar aqui evita o bug de definir um e esquecer o outro,
   // que deixou as logos das marcas quebradas em /pro e /pulse.
-  env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH ?? "" },
+  env: {
+    NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH ?? "",
+    // fotos leves geradas antes do build (scripts/fotos-locais.mjs)
+    NEXT_PUBLIC_FOTOS_LOCAIS: existsSync("public/fotos/.pronto") ? "1" : "0",
+  },
   ...(process.env.STATIC_EXPORT === "1" && {
     output: "export" as const,
     basePath: process.env.BASE_PATH ?? "",

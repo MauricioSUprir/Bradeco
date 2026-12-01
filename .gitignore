@@ -17,3 +17,6 @@ scripts/.cache/
 # custo dos produtos (tirado do Hub) nunca entra no repositório público
 custos*.json
 *.custos.json
+
+# fotos leves geradas no build (scripts/fotos-locais.mjs)
+apps/storefront/public/fotos/

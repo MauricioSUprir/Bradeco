@@ -10,6 +10,7 @@ import type { CategoriaSlug } from "@/lib/catalogo/tipos";
 import { GradeFiltrada } from "@/components/catalogo/GradeFiltrada";
 import { GradeCarregando } from "@/components/catalogo/GradeCarregando";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 export function generateStaticParams() {
   return todasCategorias.map((c) => ({ slug: c.slug }));
@@ -91,7 +92,7 @@ export default async function PaginaCategoria({
             return (
               <span key={p.slug} className={`absolute aspect-square overflow-hidden rounded-full bg-white/60 ${pos}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
-                <img src={p.imagens![0]} alt="" width={170} height={170} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
+                <img {...fotoPrincipal(p)} sizes="170px" alt="" width={170} height={170} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
               </span>
             );
           })}

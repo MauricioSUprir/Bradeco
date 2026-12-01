@@ -70,3 +70,10 @@ test("sem frete de verdade, a página do produto não simula frete", { skip: sem
   assert.doesNotMatch(pdp, /Calcular frete/i);
   assert.doesNotMatch(pdp, /motoboy/i);
 });
+
+test("o script do <head> sai como texto de verdade (aviso de cookies e foto reserva)", { skip: semBuild }, () => {
+  const home = ler("index.html");
+  assert.match(home, /dataset\.cookies="escolhidos"/);
+  assert.match(home, /dataset\.remota/);
+  assert.doesNotMatch(home, /Attempted to call|client function from the server/);
+});

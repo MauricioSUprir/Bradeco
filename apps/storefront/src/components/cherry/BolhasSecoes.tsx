@@ -2,6 +2,7 @@ import Link from "next/link";
 import { copy } from "@/lib/copy";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { TituloSecao } from "@/components/home/TituloSecao";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 const t = copy.cherry.bolhas;
 
@@ -41,7 +42,8 @@ export function BolhasSecoes({ bolhas }: { bolhas: Bolha[] }) {
                     <span className="foto-sobre-cor absolute inset-[15%] transition-transform duration-300 group-hover:scale-110">
                       {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
                       <img
-                        src={b.foto.imagens[0]}
+                        {...fotoPrincipal(b.foto)}
+                        sizes="150px"
                         alt=""
                         width={160}
                         height={160}

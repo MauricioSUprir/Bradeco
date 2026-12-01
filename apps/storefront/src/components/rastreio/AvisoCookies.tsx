@@ -19,7 +19,7 @@ const t = copy.cookies;
  * O aviso já vem pronto no HTML (aberto), para aparecer junto com a página:
  * montado só depois do JavaScript, ele era o maior elemento a pintar e
  * atrasava a carga medida pelo Google (LCP) em mais de 2 segundos.
- * Para quem já escolheu, o script do <head> (SCRIPT_COOKIES_ESCOLHIDOS)
+ * Para quem já escolheu, o script do <head> (lib/scripts-cabeca.ts)
  * marca o <html> antes da pintura e o CSS esconde o aviso: nada pisca.
  */
 export function AvisoCookies() {
@@ -152,8 +152,3 @@ export function BotaoPreferenciasCookies({ className = "" }: { className?: strin
   );
 }
 
-/**
- * Roda no <head>, antes da pintura: quem já escolheu os cookies ganha
- * data-cookies="escolhidos" no <html>, e o CSS esconde o aviso que veio no HTML.
- */
-export const SCRIPT_COOKIES_ESCOLHIDOS = `try{var c=JSON.parse(localStorage.getItem("bn:cookies:v1")||"null");if(c&&typeof c.desempenho==="boolean")document.documentElement.dataset.cookies="escolhidos"}catch(e){}`;

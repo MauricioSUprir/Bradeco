@@ -64,6 +64,8 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 
 - Site oficial: `npm run build:site` (sai em `apps/storefront/out`). Prévia fora do Google: `npm run build:previa`.
 - Fundo das fotos (depois de atualizar o catálogo): `node apps/storefront/scripts/fundo-das-fotos.mjs`.
+- Fotos leves: antes de cada build (`prebuild:site`/`prebuild:previa`), `scripts/fotos-locais.mjs` baixa a foto principal de cada produto do Hub e grava cópias WebP de 400 e 800 px em `public/fotos/` (fora do git). Só roda no Render (ou com `FOTOS_LOCAIS=1`): o servidor de fotos do Hub é lento e manda não guardar em cache. Foto que faltar cai sozinha para a do Hub (`lib/scripts-cabeca.ts`).
+- Velocidade (Lighthouse celular, 1º/12/2026): home 96, categoria 96, checkout 97; acessibilidade 96–100. Rodar de novo depois de mudança grande na home.
 - Testes: `npm test` (site e servidor).
 - Preço de varejo: `node apps/storefront/scripts/aplicar-preco-varejo.mjs caminho/custos.json`, com `{ "SKU": custo_em_reais }` tirado do Hub (arquivo fora do repositório). Sem argumento, tira todos os preços.
 - Servidor: `npm start --workspace=@cherry-beauty/servidor`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.

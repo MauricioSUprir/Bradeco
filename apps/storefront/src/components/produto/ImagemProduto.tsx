@@ -1,4 +1,5 @@
 import type { Produto } from "@/lib/catalogo/tipos";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 /**
  * Placeholder de imagem de produto para a demo — SVG determinístico por produto.
@@ -11,6 +12,7 @@ export function ImagemProduto({
   variacao = 0,
   className = "",
   prioridade = false,
+  sizes = "(min-width: 1024px) 256px, 46vw",
 }: {
   produto: Produto;
   alt: string;
@@ -23,14 +25,21 @@ export function ImagemProduto({
    * esse tempo que o Google mede (LCP).
    */
   prioridade?: boolean;
+  /** largura em que a foto aparece (escolhe entre a cópia de 400 e a de 800 px) */
+  sizes?: string;
 }) {
   // foto real do catálogo do Hub Suprir, servida direto da URL pública
   const fotoReal = produto.imagens?.[variacao] ?? produto.imagens?.[0];
   if (fotoReal) {
+    // a principal vem do próprio site, leve; as outras da galeria, do Hub
+    const leve = fotoReal === produto.imagens?.[0] ? fotoPrincipal(produto) : null;
     return (
       // eslint-disable-next-line @next/next/no-img-element -- imagem externa do Hub; next/image exige loader configurado
       <img
-        src={fotoReal}
+        src={leve?.src ?? fotoReal}
+        srcSet={leve?.srcSet}
+        sizes={leve?.srcSet ? sizes : undefined}
+        data-remota={leve?.["data-remota"]}
         alt={alt}
         /* alt vazio = imagem decorativa (o botão em volta já tem a descrição):
            marcar como oculta evita o leitor de tela anunciar duas vezes */

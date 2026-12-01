@@ -15,7 +15,7 @@ export function GaleriaPDP({ produto, alt }: { produto: Produto; alt: string }) 
     <div>
       <div className="overflow-hidden rounded-[8px] border border-linha">
         {/* a foto principal é o maior elemento da página: carrega na frente (LCP) */}
-        <ImagemProduto produto={produto} alt={alt} variacao={ativa} prioridade={ativa === 0} />
+        <ImagemProduto produto={produto} alt={alt} variacao={ativa} prioridade={ativa === 0} sizes="(min-width: 1024px) 600px, 100vw" />
       </div>
       {/* produto em 3D, em tamanho real, pela câmera do celular */}
       <VerNoEspaco produto={produto} />

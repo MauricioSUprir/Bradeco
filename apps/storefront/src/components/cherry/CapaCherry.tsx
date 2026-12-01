@@ -8,6 +8,7 @@ import { formatarPreco } from "@/lib/preco";
 import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { SimboloCereja } from "@/components/marca/SimboloCereja";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 const t = copy.cherry.capa;
 
@@ -95,7 +96,8 @@ export function CapaCherry({ produtos, totalProdutos, totalMarcas }: { produtos:
                     <span className={`foto-sobre-cor absolute ${pad} transition-transform duration-500 group-hover:scale-[1.06]`}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
                       <img
-                        src={p.imagens![0]}
+                        {...fotoPrincipal(p)}
+                        sizes="(min-width: 768px) 300px, 60vw"
                         alt=""
                         width={320}
                         height={320}

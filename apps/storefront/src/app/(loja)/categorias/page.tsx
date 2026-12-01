@@ -6,6 +6,7 @@ import { produtosPorCategoria } from "@/lib/catalogo/consultas";
 import { MENU_SECOES, filhasDe, obterSecao, type Secao } from "@/lib/catalogo/secoes";
 import { variados } from "@/lib/catalogo/vitrine";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { fotoPrincipal } from "@/lib/catalogo/fotos";
 
 export const metadata: Metadata = {
   title: "Seções",
@@ -49,7 +50,7 @@ export default function PaginaCategorias() {
             {s.foto?.imagens?.[0] && (
               <span aria-hidden="true" className="absolute -bottom-6 -right-6 aspect-square w-[46%] overflow-hidden rounded-full bg-white/60">
                 {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
-                <img src={s.foto.imagens[0]} alt="" loading={i < 3 ? "eager" : "lazy"} width={180} height={180} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
+                <img {...fotoPrincipal(s.foto)} sizes="180px" alt="" loading={i < 3 ? "eager" : "lazy"} width={180} height={180} className="absolute inset-[14%] h-[72%] w-[72%] object-contain mix-blend-multiply" />
               </span>
             )}
           </li>
