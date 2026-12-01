@@ -39,6 +39,7 @@ export default async function PaginaNecessidade({
   if (!necessidade) notFound();
   const produtos = produtosPorNecessidade(necessidade.slug);
 
+  const slugs = produtos.map((p) => p.slug);
   return (
     <div className="container-bn py-6">
       <Breadcrumb itens={[{ rotulo: necessidade.nome }]} />
@@ -49,8 +50,8 @@ export default async function PaginaNecessidade({
         Seleção da nossa curadoria para {necessidade.nome.toLowerCase()}.
       </p>
       <div className="mt-6">
-        <Suspense fallback={<GradeCarregando produtos={produtos} />}>
-          <GradeFiltrada produtos={produtos} />
+        <Suspense fallback={<GradeCarregando slugs={slugs} />}>
+          <GradeFiltrada slugs={slugs} />
         </Suspense>
       </div>
     </div>

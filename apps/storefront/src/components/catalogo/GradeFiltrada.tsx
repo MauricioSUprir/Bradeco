@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { copy } from "@/lib/copy";
-import { marcas, menorPreco, notaMedia, temEstoque } from "@/lib/catalogo/consultas";
+import { marcas, menorPreco, notaMedia, obterProdutoBase, temEstoque } from "@/lib/catalogo/consultas";
 import { EVENTO_AJUSTES, aplicarAjustesLista, produtosLocais } from "@/lib/catalogo/ajustes";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { CardProduto } from "@/components/produto/CardProduto";
@@ -45,11 +45,19 @@ function capitalizar(s: string) {
 }
 
 export function GradeFiltrada({
-  produtos,
+  slugs,
+  produtos: produtosProntos,
   categoria,
   marca,
 }: {
-  produtos: Produto[];
+  /**
+   * Produtos da página, só pelo slug: o catálogo já está no navegador, e
+   * mandar o produto inteiro (descrição, composição...) deixava a página de
+   * Maquiagem com quase 900 KB de HTML.
+   */
+  slugs?: string[];
+  /** lista já montada no navegador (resultado da busca, com os produtos do admin) */
+  produtos?: Produto[];
   /** slug da categoria da página — inclui produtos criados no admin */
   categoria?: string;
   /** slug da marca da página — inclui produtos criados no admin */
@@ -62,6 +70,10 @@ export function GradeFiltrada({
   // Be2Beauty: sem CNPJ aprovado o preço é segredo, então filtrar ou ordenar
   // por preço também não pode (revelaria a faixa de preço de cada produto)
   const { liberado: precoVisivel } = useB2B();
+  const produtos = useMemo(
+    () => produtosProntos ?? (slugs ?? []).map((s) => obterProdutoBase(s)).filter((p): p is Produto => Boolean(p)),
+    [produtosProntos, slugs]
+  );
   // quantos cards estão montados na tela. Uma categoria grande tem 700 itens:
   // jogar todos de uma vez trava a rolagem no celular e faz a página demorar
   // a responder. Entram aos poucos, com botão de ver mais.
@@ -346,7 +358,7 @@ export function GradeFiltrada({
             {copy.plp.nenhumResultado}
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
             {/* os cards são h3; sem este h2 a hierarquia pula do h1 para o h3 */}
             <h2 className="sr-only">{copy.plp.tituloResultados}</h2>
             {filtrados.slice(0, visiveis).map((p, i) => (

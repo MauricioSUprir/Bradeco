@@ -33,6 +33,7 @@ export default async function PaginaMarca({
   if (!marca) notFound();
   const produtos = produtosPorMarca(marca.slug);
 
+  const slugs = produtos.map((p) => p.slug);
   return (
     <div>
       {/* hero de marca */}
@@ -70,8 +71,8 @@ export default async function PaginaMarca({
       <div className="container-bn py-6">
         <Breadcrumb itens={[{ rotulo: marca.nome }]} />
         <div className="mt-4">
-          <Suspense fallback={<GradeCarregando produtos={produtos} />}>
-            <GradeFiltrada produtos={produtos} marca={marca.slug} />
+          <Suspense fallback={<GradeCarregando slugs={slugs} />}>
+            <GradeFiltrada slugs={slugs} marca={marca.slug} />
           </Suspense>
         </div>
       </div>

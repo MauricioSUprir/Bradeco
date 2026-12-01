@@ -25,14 +25,15 @@ export default async function PaginaDestaque({ params }: { params: Promise<{ slu
   const destaque = obterDestaque(slug);
   if (!destaque) notFound();
 
+  const slugs = destaque.produtos.map((p) => p.slug);
   return (
     <div className="container-bn py-6">
       <Breadcrumb itens={[{ rotulo: copy.destaques.paginaTitulo, href: "/destaques" }, { rotulo: destaque.nome }]} />
       <h1 className="font-titulo mt-2 text-[clamp(1.625rem,3.5vw,2.25rem)] font-semibold">{destaque.nome}</h1>
       <p className="mt-1 max-w-[70ch] text-[0.9375rem] text-grafite">{destaque.texto}</p>
       <div className="mt-6">
-        <Suspense fallback={<GradeCarregando produtos={destaque.produtos} />}>
-          <GradeFiltrada produtos={destaque.produtos} />
+        <Suspense fallback={<GradeCarregando slugs={slugs} />}>
+          <GradeFiltrada slugs={slugs} />
         </Suspense>
       </div>
     </div>

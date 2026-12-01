@@ -33,6 +33,7 @@ export default async function PaginaTom({ params }: { params: Promise<{ slug: st
   if (!tom) notFound();
   const produtos = produtosDoTom(tom.slug);
 
+  const slugs = produtos.map((p) => p.slug);
   return (
     <div className="container-bn py-6">
       <Breadcrumb itens={[{ rotulo: "Lábios", href: "/categoria/labios" }, { rotulo: tom.nome }]} />
@@ -61,8 +62,8 @@ export default async function PaginaTom({ params }: { params: Promise<{ slug: st
         </nav>
       </section>
       <div className="mt-8">
-        <Suspense fallback={<GradeCarregando produtos={produtos} />}>
-          <GradeFiltrada produtos={produtos} />
+        <Suspense fallback={<GradeCarregando slugs={slugs} />}>
+          <GradeFiltrada slugs={slugs} />
         </Suspense>
       </div>
     </div>

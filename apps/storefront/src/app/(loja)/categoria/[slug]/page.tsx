@@ -53,6 +53,7 @@ export default async function PaginaCategoria({
   const trilha = secao?.regra && mae ? [{ rotulo: mae.nome, href: `/categoria/${mae.slug}` }] : [];
   const fotos = variados(produtos, 3);
 
+  const slugs = produtos.map((p) => p.slug);
   return (
     <div className="container-bn py-6">
       <Breadcrumb itens={[...trilha, { rotulo: categoria.nome }]} />
@@ -99,8 +100,8 @@ export default async function PaginaCategoria({
         </div>
       </section>
       <div className="mt-8">
-        <Suspense fallback={<GradeCarregando produtos={produtos} />}>
-          <GradeFiltrada produtos={produtos} categoria={categoria.slug} />
+        <Suspense fallback={<GradeCarregando slugs={slugs} />}>
+          <GradeFiltrada slugs={slugs} categoria={categoria.slug} />
         </Suspense>
       </div>
     </div>
