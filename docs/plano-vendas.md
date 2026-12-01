@@ -78,6 +78,9 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
    - ligar o **parcelamento sem juros em até 3x** (custo de parcelamento assumido pelo vendedor).
 2. Conta no **Melhor Envio**: gerar o token e cadastrar o endereço de Vinhedo como origem.
 3. Conta no **Brevo**: chave da API e um e-mail remetente verificado (ex.: contato@domínio da loja).
-4. **Banco** Postgres (Supabase grátis serve) e o **servidor no Render**, com as variáveis do `.env.example` (seção Vendas).
+4. **Banco** Postgres (Supabase grátis serve; não usar os projetos de outras lojas) e as variáveis do `.env.example` (seção Vendas) no servidor do Render.
+   - O servidor já está no ar (1º/12/2026): **https://cherry-servidor.onrender.com** (serviço `cherry-servidor`, plano grátis, compras fechadas até as chaves).
+   - Endereço do aviso de pagamento para o painel do Mercado Pago: **https://cherry-servidor.onrender.com/webhooks/mercadopago**.
+   - Para vender, passar para o plano pago (Starter): o grátis dorme depois de 15 min parado e demora ~1 min para acordar.
 5. Teste com usuários de teste do Mercado Pago; depois, no site, `NEXT_PUBLIC_SERVIDOR_URL` e `NEXT_PUBLIC_VENDAS_ABERTAS=1`.
 6. Contador: o CNAE da Bradeco é atacadista (4646-0/01); conferir se precisa incluir o varejista (4772-5/00) para vender ao consumidor e emitir a nota.

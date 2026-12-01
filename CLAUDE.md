@@ -70,4 +70,4 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 - Páginas leves: vitrine e grade mandam só o slug do produto (`CardPorSlug`, `GradeFiltrada slugs`); o catálogo já está no navegador. Prateleiras abaixo da dobra montam ao chegar perto da tela (`efeitos/Adiado.tsx`).
 - Testes: `npm test` (site e servidor).
 - Preço de varejo: `node apps/storefront/scripts/aplicar-preco-varejo.mjs caminho/custos.json`, com `{ "SKU": custo_em_reais }` tirado do Hub (arquivo fora do repositório). Sem argumento, tira todos os preços.
-- Servidor: `npm start --workspace=@cherry-beauty/servidor`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.
+- Servidor: `npm start --workspace=@cherry-beauty/servidor`. No ar em https://cherry-servidor.onrender.com (serviço `cherry-servidor` do Render, plano grátis); aviso de pagamento em `/webhooks/mercadopago`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.
