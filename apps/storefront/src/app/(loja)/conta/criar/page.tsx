@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { copy } from "@/lib/copy";
 import { FormCriarConta } from "@/components/conta/FormCriarConta";
+import { ContaEmBreve } from "@/components/conta/ContaEmBreve";
+import { CONTAS_ABERTAS } from "@/lib/contas";
 
 export const metadata: Metadata = { title: "Criar conta", robots: { index: false } };
 
 export default function RotaCriarConta() {
+  if (!CONTAS_ABERTAS) return <ContaEmBreve />;
   return (
     <div className="container-bn max-w-md py-12">
       <h1 className="font-titulo text-[clamp(1.625rem,3.5vw,2.25rem)] font-semibold">

@@ -5,6 +5,7 @@ import { MENU_SECOES, obterSecao } from "@/lib/catalogo/secoes";
 import { Logo } from "./Logo";
 import { NEGOCIO, enderecoEmLinha, linkWhatsapp } from "@/lib/negocio";
 import { BotaoPreferenciasCookies } from "@/components/rastreio/AvisoCookies";
+import { CONTAS_ABERTAS } from "@/lib/contas";
 
 const t = copy.cherry.rodape;
 const r = copy.rodape;
@@ -63,7 +64,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5 text-[0.9375rem]">
                 <li><Link className={link} href="/atendimento">{r.faq}</Link></li>
                 <li><Link className={link} href="/atendimento#contato">{r.contato}</Link></li>
-                <li><Link className={link} href="/conta">{r.rastrearPedido}</Link></li>
+                {CONTAS_ABERTAS && <li><Link className={link} href="/conta">{r.rastrearPedido}</Link></li>}
                 <li><Link className={link} href="/loja-3d">{copy.cherry.topo.loja3d}</Link></li>
                 <li><Link className={link} href="/marcas">{copy.cherry.topo.marcas}</Link></li>
               </ul>

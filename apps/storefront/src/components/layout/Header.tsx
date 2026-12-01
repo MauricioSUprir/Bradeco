@@ -12,6 +12,7 @@ import { useCarrinho } from "@/lib/carrinho/contexto";
 import { useConta } from "@/lib/conta/contexto";
 import { useFavoritos } from "@/lib/favoritos/contexto";
 import { NEGOCIO, linkWhatsapp } from "@/lib/negocio";
+import { CONTAS_ABERTAS } from "@/lib/contas";
 import { Logo } from "./Logo";
 import { BuscaHeader } from "./BuscaHeader";
 
@@ -84,18 +85,20 @@ export function Header() {
               <span className="hidden sm:inline">{t.loja3d}</span>
             </Link>
           )}
-          <Link
-            href="/conta"
-            aria-label={rotuloConta}
-            className="hidden h-11 items-center gap-2 rounded-full px-3 text-[0.875rem] font-medium text-cacau hover:bg-rosa sm:flex"
-          >
-            <IconeConta />
-            <span className="hidden xl:inline">{rotuloConta}</span>
-          </Link>
+          {CONTAS_ABERTAS && (
+            <Link
+              href="/conta"
+              aria-label={rotuloConta}
+              className="hidden h-11 items-center gap-2 rounded-full px-3 text-[0.875rem] font-medium text-cacau hover:bg-rosa sm:flex"
+            >
+              <IconeConta />
+              <span className="hidden xl:inline">{rotuloConta}</span>
+            </Link>
+          )}
           <Link
             href="/conta#favoritos"
             aria-label={`${atalhos.favoritos}${totalFavoritos > 0 ? `, ${totalFavoritos}` : ""}`}
-            className="relative hidden h-11 w-11 items-center justify-center rounded-full text-cacau hover:bg-rosa md:flex"
+            className="relative hidden h-11 w-11 items-center justify-center rounded-full text-cacau hover:bg-rosa sm:flex"
           >
             <IconeCoracao />
             {totalFavoritos > 0 && <Bolinha>{totalFavoritos}</Bolinha>}
@@ -288,16 +291,20 @@ function MenuGaveta({
           <div>
             <p className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-vinho">{t.ajuda}</p>
             <ul className="mt-2 flex flex-col">
-              <li>
-                <Link href="/conta" onClick={aoFechar} className={link}>
-                  {rotuloConta}
-                </Link>
-              </li>
-              <li>
-                <Link href="/conta#pedidos" onClick={aoFechar} className={link}>
-                  {atalhos.pedidos}
-                </Link>
-              </li>
+              {CONTAS_ABERTAS && (
+                <>
+                  <li>
+                    <Link href="/conta" onClick={aoFechar} className={link}>
+                      {rotuloConta}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/conta#pedidos" onClick={aoFechar} className={link}>
+                      {atalhos.pedidos}
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/conta#favoritos" onClick={aoFechar} className={link}>
                   {atalhos.favoritos}

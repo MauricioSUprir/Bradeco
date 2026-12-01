@@ -77,3 +77,12 @@ test("o script do <head> sai como texto de verdade (aviso de cookies e foto rese
   assert.match(home, /dataset\.remota/);
   assert.doesNotMatch(home, /Attempted to call|client function from the server/);
 });
+
+test("com as compras fechadas, nada de login de demonstração", { skip: semBuild }, () => {
+  const home = ler("index.html");
+  assert.doesNotMatch(home, /href="\/conta\/"/); // só o coração dos favoritos leva a /conta#favoritos
+  const conta = ler("conta", "index.html");
+  assert.match(conta, /chega junto com as compras/);
+  assert.doesNotMatch(conta, /Entrar com Google|código de demonstração/i);
+  assert.match(ler("admin", "index.html"), /Painel da loja/);
+});

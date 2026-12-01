@@ -207,6 +207,15 @@ export const copy = {
       confira: "Confira os campos destacados.",
       aviso: "O valor final é confirmado pela loja na hora de abrir o pagamento.",
     },
+    contaEmBreve: {
+      titulo: "Minha conta",
+      painel: "Painel da loja",
+      texto:
+        "A conta com histórico de pedidos chega junto com as compras pelo site. Enquanto isso, os seus favoritos ficam guardados aqui, neste navegador.",
+      favoritos: "Seus favoritos",
+      semFavoritos: "Toque no coração de um produto para guardar aqui.",
+      verProdutos: "Ver produtos",
+    },
     retorno: {
       titulo: "Seu pedido",
       conferindo: "Conferindo o pagamento...",
