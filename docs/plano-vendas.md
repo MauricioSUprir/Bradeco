@@ -2,7 +2,7 @@
 
 **Situação:** proposta, aguardando aprovação. Pela regra do projeto (CLAUDE.md), pagamento, frete e nota fiscal só são programados depois do OK da loja.
 
-O site já está no ar em prévia (fora do Google), com catálogo, identidade, loja 3D, "ver no seu espaço" e a regra de preço de varejo. Falta o caminho do dinheiro: pagar, entregar e emitir a nota.
+O site já está no ar, oficial e no Google (desde 1º/12/2026), com catálogo, identidade, loja 3D, "ver no seu espaço" e a regra de preço de varejo. Falta o caminho do dinheiro: pagar, entregar e emitir a nota.
 
 ## 1. Princípio que vale para tudo
 
@@ -62,5 +62,5 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
    - domínio próprio;
    - CNPJ da Bradeco no rodapé;
    - revisão jurídica dos textos legais;
-   - tirar o modo prévia (aí o Google passa a ver o site);
+   - ~~tirar o modo prévia~~ (feito em 1º/12/2026: o site já está no Google);
    - Google e Meta com as contas da Cherry.

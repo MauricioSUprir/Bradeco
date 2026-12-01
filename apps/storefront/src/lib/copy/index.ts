@@ -59,7 +59,7 @@ export const copy = {
     verTudo: "Ver tudo",
     faixa: {
       rotulo: "Avisos da loja",
-      previa: "Prévia da loja: as compras abrem em breve",
+      comprasEmBreve: "As compras pelo site abrem em breve",
       originais: "Marcas originais, vendidas pela Bradeco Distribuidora",
       catalogo: (produtos: number, marcas: number) =>
         `${produtos.toLocaleString("pt-BR")} produtos de ${marcas} marcas`,
@@ -80,6 +80,7 @@ export const copy = {
     },
     capa: {
       sobretitulo: "Prévia da nova loja",
+      sobretituloOficial: "Nova loja online",
       titulo: "Beleza do seu jeito",
       texto: "Descubra sua próxima cor favorita.",
       cta: "Comprar agora",
@@ -96,6 +97,7 @@ export const copy = {
       sobre: "Por onde começar",
       titulo: "Escolha pelo que você procura",
       produtos: (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "produto" : "produtos"}`,
+      aPartirDe: (preco: string) => `a partir de ${preco}`,
     },
     tom: {
       sobre: "Lábios",
@@ -124,6 +126,20 @@ export const copy = {
       labios: { sobre: "Lábios", titulo: "Cor que fica" },
       olhos: { sobre: "Olhos", titulo: "Olhar marcado" },
       rosto: { sobre: "Rosto", titulo: "Pele de verdade, só que melhor" },
+      cabelo: { sobre: "Cabelo", titulo: "Os queridinhos do cabelo" },
+      skincare: { sobre: "Skincare", titulo: "Rotina de pele" },
+      corpo: { sobre: "Corpo e banho", titulo: "Cheirinho de banho tomado" },
+      perfumes: { sobre: "Perfumes", titulo: "Para deixar marca" },
+      acessorios: { sobre: "Pincéis e acessórios", titulo: "Ferramentas de make" },
+      maquinas: { sobre: "Máquinas", titulo: "Corte em casa" },
+      bemEstar: { sobre: "Bem-estar", titulo: "Cuidado de dentro para fora" },
+    },
+    toda: {
+      sobre: "Toda a loja",
+      titulo: "Mais para você descobrir",
+      mostrando: (n: number, total: number) =>
+        `Mostrando ${n.toLocaleString("pt-BR")} de ${total.toLocaleString("pt-BR")} produtos`,
+      verMais: (n: number) => `Ver mais ${n} produtos`,
     },
     marcas: { sobre: "Marcas", titulo: "As marcas que você ama", todas: "Ver todas as marcas" },
     loja3d: {

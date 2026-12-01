@@ -1,4 +1,4 @@
-import { CAMINHO_CEREJA_LOGO } from "@/components/marca/SimboloCereja";
+import { ID_LOGO, SpriteMarca } from "@/components/marca/SimboloCereja";
 
 /**
  * Logo da Cherry: o "C" de cereja seguido de "herry". Só "Cherry", sem
@@ -45,9 +45,13 @@ export function Logo({
         fillRule="evenodd"
         {...tamanho}
       >
-        <path d={CAMINHO_CEREJA_LOGO} />
-        <path d={CAMINHO_HERRY} />
+        <use href={`#${ID_LOGO}`} />
       </svg>
     </span>
   );
+}
+
+/** desenhos da marca para o <use> do logo e das cerejinhas (vai uma vez no layout) */
+export function DesenhosDaMarca() {
+  return <SpriteMarca herry={CAMINHO_HERRY} />;
 }

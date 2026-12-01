@@ -29,9 +29,33 @@ export function SimboloCereja({
   cor?: string;
   className?: string;
 }) {
+  // o desenho mora uma vez só na página (SpriteMarca, no layout); aqui só aponta
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="8 6 150 192" height={altura} className={className}>
-      <path d={CAMINHO_CEREJA_LOGO} fill={cor} fillRule="evenodd" />
+    <svg aria-hidden="true" focusable="false" viewBox="8 6 150 192" height={altura} className={className} fill={cor}>
+      <use href={`#${ID_CEREJA}`} />
+    </svg>
+  );
+}
+
+export const ID_CEREJA = "marca-cereja";
+export const ID_LOGO = "marca-logo";
+
+/**
+ * Os desenhos da marca (a cereja e o logo inteiro) uma vez só, escondidos, no
+ * começo da página. Cada cerejinha de título e cada logo usa `<use>` para
+ * apontar para cá: com dezenas deles na home, o desenho não se repete no HTML.
+ * A cor vem de quem usa (fill do <svg> de fora).
+ */
+export function SpriteMarca({ herry }: { herry: string }) {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
+      <symbol id={ID_CEREJA} viewBox="8 6 150 192">
+        <path d={CAMINHO_CEREJA_LOGO} fillRule="evenodd" />
+      </symbol>
+      <symbol id={ID_LOGO} viewBox="8 6 448 192">
+        <path d={CAMINHO_CEREJA_LOGO} fillRule="evenodd" />
+        <path d={herry} fillRule="evenodd" />
+      </symbol>
     </svg>
   );
 }

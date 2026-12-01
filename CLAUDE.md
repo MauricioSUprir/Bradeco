@@ -58,11 +58,12 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 - **Compras fechadas** até o pagamento de verdade existir (`NEXT_PUBLIC_VENDAS_ABERTAS`, `lib/vendas.ts`): dá para ver preço e montar a sacola, mas o checkout só avisa "as compras abrem em breve". Nada de pedido de demonstração, nada de frete simulado na página do produto e o feed do Google/Meta sai vazio.
 - **Pix com desconto e parcelamento: desligados** (`DESCONTO_PIX_PCT = 0`, `MAX_PARCELAS = 1` em `lib/preco.ts`) até a loja definir o pagamento. As linhas "no Pix" e "x sem juros" só aparecem quando esses valores mudarem.
 - Ainda **a definir** com a loja: domínio (por enquanto o endereço do Render), pagamento (o rodapé esconde os meios até lá) e regras comerciais (frete, cupom, brinde).
-- **Prévia:** enquanto não lança, o build sai com `NEXT_PUBLIC_PREVIA=1` e fica fora do Google (noindex e robots.txt fechado).
+- **Site oficial desde 1º/12/2026** (pedido da loja): sem modo prévia, entra no Google (robots.txt liberado, com o mapa do site). As compras seguem fechadas até o pagamento existir. No Render a variável `NEXT_PUBLIC_PREVIA=0` desliga a prévia (o comando de build do Render ainda chama `build:previa`; trocar para `build:site` no painel quando der). Com prévia (`NEXT_PUBLIC_PREVIA=1`), noindex e robots.txt fechado.
 
 ## 5. Como rodar
 
-- Site (prévia, fora do Google): `npm run build:previa` (sai em `apps/storefront/out`). Para produção: `STATIC_EXPORT=1 npm run build`.
+- Site oficial: `npm run build:site` (sai em `apps/storefront/out`). Prévia fora do Google: `npm run build:previa`.
+- Fundo das fotos (depois de atualizar o catálogo): `node apps/storefront/scripts/fundo-das-fotos.mjs`.
 - Testes: `npm test` (site e servidor).
 - Preço de varejo: `node apps/storefront/scripts/aplicar-preco-varejo.mjs caminho/custos.json`, com `{ "SKU": custo_em_reais }` tirado do Hub (arquivo fora do repositório). Sem argumento, tira todos os preços.
 - Servidor: `npm start --workspace=@cherry-beauty/servidor`. O app é montado em `src/app.mjs` sem abrir porta, para os testes injetarem dependências falsas.

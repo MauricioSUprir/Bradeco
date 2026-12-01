@@ -3,6 +3,9 @@ import { copy } from "@/lib/copy";
 import { LOJA } from "@/lib/loja";
 import { PREVIA } from "@/lib/previa";
 import { corDoProduto } from "@/lib/catalogo/secoes";
+import { precoVitrine } from "@/lib/catalogo/vitrine";
+import { formatarPreco } from "@/lib/preco";
+import { PRECOS_PUBLICADOS } from "@/lib/catalogo/politica-preco";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { SimboloCereja } from "@/components/marca/SimboloCereja";
 
@@ -21,22 +24,20 @@ export function CapaCherry({ produtos, totalProdutos, totalMarcas }: { produtos:
   const ultima = palavras.pop();
   const [p1, p2, p3, p4] = produtos;
   // posição de cada forma da composição (em % do quadro, para escalar junto)
-  const formas: { p?: Produto; classe: string; pad: string }[] = [
-    { p: p1, classe: "arco left-[6%] top-0 h-[84%] w-[56%]", pad: "inset-x-[12%] top-[16%] bottom-[10%]" },
-    { p: p2, classe: "right-[2%] top-[6%] w-[40%] rounded-full aspect-square", pad: "inset-[16%]" },
-    { p: p3, classe: "right-[8%] bottom-0 w-[42%] rounded-full aspect-square", pad: "inset-[16%]" },
-    { p: p4, classe: "left-0 bottom-[2%] w-[30%] rounded-full aspect-square", pad: "inset-[17%]" },
+  const formas: { p?: Produto; classe: string; pad: string; etiqueta: string }[] = [
+    { p: p1, classe: "arco left-[6%] top-0 h-[84%] w-[56%]", pad: "inset-x-[12%] top-[16%] bottom-[10%]", etiqueta: "left-[1%] top-[30%]" },
+    { p: p2, classe: "right-[2%] top-[6%] w-[40%] rounded-full aspect-square", pad: "inset-[16%]", etiqueta: "right-[1%] top-[8%]" },
+    { p: p3, classe: "right-[8%] bottom-0 w-[42%] rounded-full aspect-square", pad: "inset-[16%]", etiqueta: "right-[4%] bottom-[4%]" },
+    { p: p4, classe: "left-0 bottom-[2%] w-[30%] rounded-full aspect-square", pad: "inset-[17%]", etiqueta: "left-[2%] bottom-[2%]" },
   ];
   return (
     <section aria-labelledby="titulo-capa" className="container-bn overflow-hidden pt-8 md:overflow-visible md:pt-14">
       <div className="grid items-center gap-12 md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:gap-10">
         <div>
-          {PREVIA && (
-            <p className="inline-flex items-center gap-2 rounded-full bg-rosa px-3.5 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-vinho">
-              <SimboloCereja altura={14} />
-              {t.sobretitulo}
-            </p>
-          )}
+          <p className="inline-flex items-center gap-2 rounded-full bg-rosa px-3.5 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-vinho">
+            <SimboloCereja altura={14} />
+            {PREVIA ? t.sobretitulo : t.sobretituloOficial}
+          </p>
           <h1 id="titulo-capa" className="titulo-cherry mt-5 text-[clamp(3.4rem,9vw,7.25rem)] text-vinho">
             {palavras.join(" ")}{" "}
             <span className="relative inline-block whitespace-nowrap">
@@ -86,7 +87,11 @@ export function CapaCherry({ produtos, totalProdutos, totalMarcas }: { produtos:
             {formas.map(({ p, classe, pad }, i) =>
               p ? (
                 <li key={p.slug} className={`absolute overflow-hidden ${classe}`} style={{ background: corDoProduto(p.categorias) }}>
-                  <Link href={`/produto/${p.slug}`} aria-label={p.titulo} className="group absolute inset-0 block">
+                  <Link
+                    href={`/produto/${p.slug}`}
+                    aria-label={PRECOS_PUBLICADOS ? `${p.titulo}, ${formatarPreco(precoVitrine(p))}` : p.titulo}
+                    className="group absolute inset-0 block"
+                  >
                     <span className={`foto-sobre-cor absolute ${pad} transition-transform duration-500 group-hover:scale-[1.06]`}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- site estático, foto do catálogo */}
                       <img
@@ -104,6 +109,22 @@ export function CapaCherry({ produtos, totalProdutos, totalMarcas }: { produtos:
               ) : null
             )}
           </ul>
+          {/* etiqueta de preço de cada produto da composição, fora das formas
+              (o arco e os círculos cortam o que passa da borda) */}
+          {PRECOS_PUBLICADOS && (
+            <div aria-hidden="true">
+              {formas.map(({ p, etiqueta }) =>
+                p ? (
+                  <span
+                    key={p.slug}
+                    className={`num pointer-events-none absolute whitespace-nowrap rounded-full bg-cacau px-3 py-1.5 text-[0.8125rem] font-bold text-white shadow-[0_6px_16px_-8px_rgba(48,36,38,0.6)] md:text-[0.875rem] ${etiqueta}`}
+                  >
+                    {formatarPreco(precoVitrine(p))}
+                  </span>
+                ) : null
+              )}
+            </div>
+          )}
           {/* selo redondo, girando devagar (parado para quem pede menos movimento) */}
           <div aria-hidden="true" className="absolute left-[44%] top-[50%] w-[27%] -translate-x-1/2 -translate-y-1/2">
             <div className="relative aspect-square rounded-full bg-creme shadow-[0_10px_30px_-12px_rgba(48,36,38,0.35)]">

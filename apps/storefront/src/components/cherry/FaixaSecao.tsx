@@ -1,13 +1,13 @@
 import type { Produto } from "@/lib/catalogo/tipos";
-import { CardProduto } from "@/components/produto/CardProduto";
+import { CardPorSlug } from "@/components/produto/CardPorSlug";
 import { ItemPrateleira, Prateleira } from "@/components/home/Prateleira";
 import { TituloSecao } from "@/components/home/TituloSecao";
 import { ProdutosLocaisDestaque } from "@/components/produto/ProdutosLocaisDestaque";
 
 /**
- * Prateleira de produtos. Com `cor`, vira uma faixa de ponta a ponta na cor
- * da seção (e os cards ganham fundo creme por cima dela); sem cor, fica no
- * creme da página.
+ * Prateleira de produtos (carrossel ou grade). Com `cor`, vira uma faixa de
+ * ponta a ponta na cor da seção; sem cor, fica no creme da página. Os cards
+ * vão só pelo slug (CardPorSlug): a página não carrega o produto inteiro.
  */
 export function FaixaSecao({
   id,
@@ -17,6 +17,7 @@ export function FaixaSecao({
   produtos,
   cor,
   comLocais = false,
+  grade = false,
 }: {
   id: string;
   sobre: string;
@@ -26,6 +27,8 @@ export function FaixaSecao({
   cor?: string;
   /** inclui na frente os produtos criados no painel admin (só no navegador) */
   comLocais?: boolean;
+  /** em grade (várias fileiras) em vez de carrossel */
+  grade?: boolean;
 }) {
   if (produtos.length < 4) return null;
   return (
@@ -39,14 +42,24 @@ export function FaixaSecao({
           {titulo}
         </TituloSecao>
         <div className="mt-8">
-          <Prateleira rotulo={titulo}>
-            {comLocais && <ProdutosLocaisDestaque emPrateleira />}
-            {produtos.map((p) => (
-              <ItemPrateleira key={p.slug}>
-                <CardProduto produto={p} />
-              </ItemPrateleira>
-            ))}
-          </Prateleira>
+          {grade ? (
+            <ul aria-label={titulo} className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+              {produtos.map((p) => (
+                <li key={p.slug} className="flex">
+                  <CardPorSlug slug={p.slug} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Prateleira rotulo={titulo}>
+              {comLocais && <ProdutosLocaisDestaque emPrateleira />}
+              {produtos.map((p) => (
+                <ItemPrateleira key={p.slug}>
+                  <CardPorSlug slug={p.slug} />
+                </ItemPrateleira>
+              ))}
+            </Prateleira>
+          )}
         </div>
       </div>
     </section>

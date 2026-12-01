@@ -10,6 +10,7 @@
     "build": "npm run build --workspace=@cherry-beauty/site",
     "start": "npm run start --workspace=@cherry-beauty/site",
     "typecheck": "npm run typecheck --workspace=@cherry-beauty/site",
+    "build:site": "npm run build:site --workspace=@cherry-beauty/site",
     "build:previa": "npm run build:previa --workspace=@cherry-beauty/site",
     "test": "npm test --workspace=@cherry-beauty/site && npm test --workspace=@cherry-beauty/servidor"
   }

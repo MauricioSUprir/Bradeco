@@ -133,6 +133,17 @@ if (usaHub) registrarSkusDoHub(hub.produtos.flatMap((p) => p.variantes.map((v) =
 // necessidades são curadoria editorial — o Hub não as fornece
 const necessidades: Necessidade[] = usaHub ? [] : necessidadesDemo;
 
+// busca por slug sem varrer a lista (as vitrines da home chamam centenas de vezes)
+const porSlug = new Map(produtos.map((p) => [p.slug, p]));
+
+/**
+ * Produto do catálogo base, igual no servidor e no navegador (sem os ajustes
+ * do admin: quem mostra aplica depois da hidratação, com useProdutoAjustado).
+ */
+export function obterProdutoBase(slug: string): Produto | undefined {
+  return porSlug.get(slug);
+}
+
 export function obterProduto(slug: string): Produto | undefined {
   const base = produtos.find((p) => p.slug === slug);
   // no navegador, aplica os ajustes manuais do admin (edição/exclusão/locais);

@@ -11,6 +11,8 @@ export interface Bolha {
   cor: string;
   total: number;
   foto?: Produto;
+  /** menor preço da seção, já formatado ("R$ 9,90"); sem preço publicado, nada */
+  aPartirDe?: string;
 }
 
 /**
@@ -52,7 +54,10 @@ export function BolhasSecoes({ bolhas }: { bolhas: Bolha[] }) {
                 <span className="titulo-cherry text-[1.0625rem] leading-tight text-cacau group-hover:text-vinho md:text-[1.1875rem]">
                   {b.nome}
                 </span>
-                <span className="num -mt-2 text-[0.75rem] text-cinza">{t.produtos(b.total)}</span>
+                {b.aPartirDe && (
+                  <span className="num -mt-2 text-[0.8125rem] font-semibold text-vinho">{t.aPartirDe(b.aPartirDe)}</span>
+                )}
+                <span className="num -mt-2.5 text-[0.75rem] text-cinza">{t.produtos(b.total)}</span>
               </Link>
             </li>
           ))}

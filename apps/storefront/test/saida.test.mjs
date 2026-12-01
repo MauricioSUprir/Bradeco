@@ -1,6 +1,7 @@
-// Confere o site gerado (pasta out/, depois de `npm run build:previa`):
-// nada de promessa comercial que a loja não definiu, nada de pedido de
-// demonstração e a prévia fora do Google. Sem build, os testes são pulados.
+// Confere o site gerado (pasta out/, depois de `npm run build:site` ou
+// `npm run build:previa`): nada de promessa comercial que a loja não definiu,
+// nada de pedido de demonstração, e o Google vendo o site só quando não é
+// prévia. Sem build, os testes são pulados.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { join } from "node:path";
 
 const OUT = new URL("../out/", import.meta.url).pathname;
 const ler = (...p) => readFileSync(join(OUT, ...p), "utf8");
-const semBuild = !existsSync(join(OUT, "index.html")) && "rode npm run build:previa antes";
+const semBuild = !existsSync(join(OUT, "index.html")) && "rode npm run build:site antes";
 
 test("home sem as promessas da BeautyNow", { skip: semBuild }, () => {
   const home = ler("index.html");
@@ -24,9 +25,26 @@ test("sem pagamento ligado, o checkout só avisa que as compras abrem em breve",
   assert.doesNotMatch(checkout, /demo-nao-pagavel/);
 });
 
-test("prévia fica fora do Google", { skip: semBuild }, () => {
-  assert.match(ler("robots.txt"), /Disallow: \//);
-  assert.match(ler("index.html"), /<meta name="robots" content="noindex, nofollow"\/>/);
+test("prévia fica fora do Google; o site oficial entra, com o mapa do site", { skip: semBuild }, () => {
+  const home = ler("index.html");
+  const robots = ler("robots.txt");
+  const previa = /<meta name="robots" content="noindex, nofollow"\/>/.test(home);
+  if (previa) {
+    assert.match(robots, /Disallow: \/\s*$/m);
+  } else {
+    assert.match(robots, /Allow: \//);
+    assert.match(robots, /Sitemap: https:\/\/.+\/sitemap\.xml/);
+    assert.doesNotMatch(home, /noindex/);
+    assert.doesNotMatch(home, /Prévia/);
+  }
+});
+
+test("home com muitos produtos, cada um com preço", { skip: semBuild }, () => {
+  const home = ler("index.html");
+  const cards = (home.match(/<article/g) ?? []).length;
+  assert.ok(cards >= 120, `só ${cards} produtos na home`);
+  const precos = (home.match(/R\$\s?\d/g) ?? []).length;
+  assert.ok(precos >= cards, `${precos} preços para ${cards} produtos`);
 });
 
 test("loja 3D e o caminho para ela existem", { skip: semBuild }, () => {

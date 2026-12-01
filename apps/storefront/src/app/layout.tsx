@@ -13,6 +13,7 @@ import { Celebracao } from "@/components/efeitos/Vidro";
 import { AvisoCookies } from "@/components/rastreio/AvisoCookies";
 import { Rastreio } from "@/components/rastreio/Rastreio";
 import { SincronizaEstoque } from "@/components/layout/SincronizaEstoque";
+import { DesenhosDaMarca } from "@/components/layout/Logo";
 import "./globals.css";
 
 // Fontes da identidade da Cherry, dentro do projeto (pasta fontes/, licença
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" data-loja={LOJA_ID} className={`${titulo.variable} ${texto.variable}`}>
       <body>
+        <DesenhosDaMarca />
         {HOSTS_EXTERNOS.map((host) => (
           <link key={host} rel="preconnect" href={host} crossOrigin="" />
         ))}
