@@ -84,7 +84,9 @@ const NEGOCIOS: Record<LojaId, Negocio> = {
   },
   // quem vende é a Bradeco Distribuidora, com a marca Cherry Beauty
   cherry: {
-    nomeLegal: "Bradeco Distribuidora",
+    // razão social e CNPJ passados pela loja em 1º/12/2026 (nome fantasia: Bradeco Distribuidora)
+    nomeLegal: "C&F Comércio e Representações Ltda. (Bradeco Distribuidora)",
+    cnpj: "59.017.321/0001-41",
     email: "admbradeco@gmail.com",
     endereco: {
       rua: "Avenida Rosa Zanetti Ferragut, 195",

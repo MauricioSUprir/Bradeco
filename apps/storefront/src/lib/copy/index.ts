@@ -60,6 +60,8 @@ export const copy = {
     faixa: {
       rotulo: "Avisos da loja",
       comprasEmBreve: "As compras pelo site abrem em breve",
+      condicoesEmBreve: (pix: number, parcelas: number, freteGratis: string) =>
+        `Vem aí: ${pix}% de desconto pagando com Pix, até ${parcelas}x sem juros e frete grátis acima de ${freteGratis}`,
       originais: "Marcas originais, vendidas pela Bradeco Distribuidora",
       catalogo: (produtos: number, marcas: number) =>
         `${produtos.toLocaleString("pt-BR")} produtos de ${marcas} marcas`,
@@ -488,6 +490,9 @@ export const copy = {
     remover: "Remover",
     brindeAtingido: `Brinde garantido: Nécessaire ${LOJA.nome}`,
     brindeFaltam: (valor: string) => `Faltam ${valor} para ganhar um brinde`,
+    freteGratisFaltam: (valor: string) => `Faltam ${valor} para o frete grátis`,
+    freteGratisAtingido: "Frete grátis garantido",
+    freteGratisRotulo: "Progresso para o frete grátis",
     pedidoMinimo: (valor: string) => `Pedido mínimo de ${valor} para finalizar a compra`,
     fechar: "Fechar sacola",
     cupomTitulo: "Tem cupom de desconto?",
@@ -667,7 +672,7 @@ export const copy = {
     programaAfiliados: "Seja um afiliado",
     cnpj:
       LOJA.id === "cherry"
-        ? "Cherry Beauty é uma marca da Bradeco Distribuidora"
+        ? "Cherry Beauty é uma marca da Bradeco Distribuidora · C&F Comércio e Representações Ltda. · CNPJ 59.017.321/0001-41"
         : profissionalAberta
           ? "Be2Beauty · Only Professional"
           : LOJA.b2b

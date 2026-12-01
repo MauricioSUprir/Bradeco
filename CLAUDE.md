@@ -5,7 +5,7 @@ Contexto permanente do projeto. Leia antes de qualquer tarefa.
 ## 1. O que é
 
 Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiagem, cabelo e skincare. Mote da marca: "Beleza do seu jeito".
-- Quem vende é a **Bradeco Distribuidora** (Vinhedo/SP): razão social, endereço e e-mail dela no rodapé e nos textos legais. O CNPJ ainda falta no site.
+- Quem vende é a **Bradeco Distribuidora** (Vinhedo/SP), razão social **C&F Comércio e Representações Ltda.**, **CNPJ 59.017.321/0001-41** (passado pela loja em 1º/12/2026): no rodapé, nos textos legais e no JSON-LD.
 - O projeto nasceu em 30/11/2026 como a loja B2B da Bradeco e, no mesmo dia, virou a Cherry Beauty (varejo). Saiu do código da BeautyNow (repositório `teste`): a BeautyNow e a Be2Beauty agora são da agência, e **nada aqui mexe nelas**.
 - O histórico do repositório antigo **não** foi trazido de propósito: ele tem dados de clientes em versões antigas.
 
@@ -56,7 +56,7 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 
   As medidas ficam no topo de `components/loja3d/cena.ts` (`RAIO_SALAO`, `MEIA_FRENTE`, `MEIA_FUNDO`).
 - **Compras fechadas** até o pagamento de verdade existir (`NEXT_PUBLIC_VENDAS_ABERTAS`, `lib/vendas.ts`): dá para ver preço e montar a sacola, mas o checkout só avisa "as compras abrem em breve". Nada de pedido de demonstração, nada de frete simulado na página do produto e o feed do Google/Meta sai vazio.
-- **Pix com desconto e parcelamento: desligados** (`DESCONTO_PIX_PCT = 0`, `MAX_PARCELAS = 1` em `lib/preco.ts`) até a loja definir o pagamento. As linhas "no Pix" e "x sem juros" só aparecem quando esses valores mudarem.
+- **Regras de venda (decididas em 1º/12/2026)** em `apps/storefront/src/lib/regras-venda.json`, lido pelo site e pelo servidor: **3% de desconto no Pix** (sobre os produtos), **até 3x sem juros** (parcela mínima R$ 30), **frete grátis acima de R$ 199**, sem boleto, sem retirada, sem pedido mínimo. O site só anuncia as condições com as compras abertas; antes disso a faixa do topo avisa "Vem aí".
 - Ainda **a definir** com a loja: domínio (por enquanto o endereço do Render), pagamento (o rodapé esconde os meios até lá) e regras comerciais (frete, cupom, brinde).
 - **Site oficial desde 1º/12/2026** (pedido da loja): sem modo prévia, entra no Google (robots.txt liberado, com o mapa do site). As compras seguem fechadas até o pagamento existir. No Render a variável `NEXT_PUBLIC_PREVIA=0` desliga a prévia (o comando de build do Render ainda chama `build:previa`; trocar para `build:site` no painel quando der). Com prévia (`NEXT_PUBLIC_PREVIA=1`), noindex e robots.txt fechado.
 

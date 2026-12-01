@@ -1,6 +1,6 @@
 # Plano para a Cherry Beauty começar a vender
 
-**Situação:** proposta, aguardando aprovação. Pela regra do projeto (CLAUDE.md), pagamento, frete e nota fiscal só são programados depois do OK da loja.
+**Situação:** aprovado pela loja em 1º/12/2026 ("faz tudo"), com as decisões abaixo. Pagamento e frete em construção no servidor; as compras só abrem depois das contas e chaves no Render e de um teste completo.
 
 O site já está no ar, oficial e no Google (desde 1º/12/2026), com catálogo, identidade, loja 3D, "ver no seu espaço" e a regra de preço de varejo. Falta o caminho do dinheiro: pagar, entregar e emitir a nota.
 
@@ -16,10 +16,10 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
   2. Quando o Mercado Pago avisa que pagou, o servidor **confere na API do Mercado Pago** antes de marcar o pedido como pago (o aviso sozinho não basta).
   3. Com o pagamento confirmado, sai o e-mail de confirmação para o cliente e para a loja.
 - **A loja decide:**
-  - [ ] Pix com desconto? Quanto?
-  - [ ] Cartão: até quantas parcelas sem juros, e qual a parcela mínima?
-  - [ ] Boleto: sim ou não?
-  - [ ] Pedido mínimo: tem? De quanto?
+  - [x] Pix com desconto? **Sim, 3%** (sobre os produtos).
+  - [x] Cartão: **até 3x sem juros**, parcela mínima R$ 30.
+  - [x] Boleto: **não**.
+  - [x] Pedido mínimo: **não tem**.
 - **A loja faz:**
   - Conta do Mercado Pago no CNPJ da Bradeco.
   - Colocar o Access Token de produção no Render, como variável `MP_ACCESS_TOKEN`. Nunca pelo chat.
@@ -28,9 +28,9 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
 
 - **Cotação feita pelo servidor no Melhor Envio** (Correios PAC e SEDEX, Jadlog e outras), saindo do CEP de Vinhedo. Peso e medidas de cada produto já estão no catálogo.
 - **Opções a decidir:**
-  - [ ] Retirada na Bradeco, em Vinhedo?
-  - [ ] Frete grátis acima de algum valor? Qual?
-  - [ ] Entrega própria (motoboy) em alguma região?
+  - [x] Retirada na Bradeco, em Vinhedo? **Não**.
+  - [x] Frete grátis acima de algum valor? **Sim, acima de R$ 199**.
+  - [x] Entrega própria (motoboy) em alguma região? **Não, por enquanto.**
 - **A loja faz:**
   - Conta no Melhor Envio.
   - Token no Render (`MELHOR_ENVIO_TOKEN`).
@@ -41,7 +41,7 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
 - O pedido pago entra automaticamente no ERP da Bradeco, e a NF-e de venda ao consumidor sai de lá, como a BeautyNow fazia com o Bling.
 - **A loja confirma:**
   - [ ] Qual ERP emite a nota de varejo da Bradeco (Bling? o Hub?).
-  - [ ] O CNPJ emissor.
+  - [x] O CNPJ emissor: **59.017.321/0001-41** (C&F Comércio e Representações Ltda.).
   - [ ] A natureza de operação para venda ao consumidor final.
 - **A loja faz:** criar o acesso de API no ERP e colocar as chaves no Render.
 

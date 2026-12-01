@@ -1,5 +1,6 @@
 import { copy } from "@/lib/copy";
 import { VENDAS_ABERTAS } from "@/lib/vendas";
+import { REGRAS_VENDA, formatarPreco } from "@/lib/preco";
 import { produtos } from "@/lib/catalogo/consultas";
 import { SimboloCereja } from "@/components/marca/SimboloCereja";
 
@@ -15,7 +16,16 @@ export function FaixaCherry() {
   const vitrine = produtos.filter((p) => (p.imagens?.length ?? 0) > 0 && p.variantes.some((v) => v.estoque > 0));
   const totalMarcas = new Set(vitrine.map((p) => p.marca)).size;
   const avisos = [
-    ...(VENDAS_ABERTAS ? [] : [t.comprasEmBreve]),
+    ...(VENDAS_ABERTAS
+      ? []
+      : [
+          t.comprasEmBreve,
+          t.condicoesEmBreve(
+            REGRAS_VENDA.descontoPixPct,
+            REGRAS_VENDA.maxParcelasSemJuros,
+            formatarPreco(REGRAS_VENDA.freteGratisAPartirCentavos).replace(",00", "")
+          ),
+        ]),
     t.originais,
     t.catalogo(vitrine.length, totalMarcas),
     t.loja3d,

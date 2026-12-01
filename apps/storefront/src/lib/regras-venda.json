@@ -1,0 +1,10 @@
+{
+  "_sobre": "Regras comerciais da Cherry, decididas pela loja em 1º/12/2026. O site e o servidor leem este mesmo arquivo: mudou aqui, muda nos dois. Valores em centavos.",
+  "descontoPixPct": 3,
+  "maxParcelasSemJuros": 3,
+  "parcelaMinimaCentavos": 3000,
+  "freteGratisAPartirCentavos": 19900,
+  "pedidoMinimoCentavos": 0,
+  "boleto": false,
+  "retiradaNaLoja": false
+}
