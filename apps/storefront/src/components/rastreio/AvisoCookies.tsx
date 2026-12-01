@@ -15,18 +15,27 @@ import { gravarConsentimento, lerConsentimento } from "@/lib/rastreio";
 export const EVENTO_ABRIR_COOKIES = "bn:abrir-cookies";
 const t = copy.cookies;
 
+/**
+ * O aviso já vem pronto no HTML (aberto), para aparecer junto com a página:
+ * montado só depois do JavaScript, ele era o maior elemento a pintar e
+ * atrasava a carga medida pelo Google (LCP) em mais de 2 segundos.
+ * Para quem já escolheu, o script do <head> (SCRIPT_COOKIES_ESCOLHIDOS)
+ * marca o <html> antes da pintura e o CSS esconde o aviso: nada pisca.
+ */
 export function AvisoCookies() {
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(true);
   const [detalhes, setDetalhes] = useState(false);
   const [desempenho, setDesempenho] = useState(true);
   const [marketing, setMarketing] = useState(false);
   const id = useId();
 
   useEffect(() => {
-    // primeira visita (ou escolha apagada): pergunta; depois só pelo rodapé
-    if (!lerConsentimento()) setAberto(true);
+    // já escolheu: fecha (o CSS já escondia); senão segue aberto, perguntando
+    if (lerConsentimento()) setAberto(false);
     const abrir = () => {
       const c = lerConsentimento();
+      // reaberto pelo rodapé: tira a marca que esconde o aviso
+      delete document.documentElement.dataset.cookies;
       setDesempenho(c?.desempenho ?? true);
       setMarketing(c?.marketing ?? false);
       setDetalhes(true);
@@ -40,6 +49,7 @@ export function AvisoCookies() {
 
   const escolher = (d: boolean, m: boolean) => {
     gravarConsentimento(d, m);
+    document.documentElement.dataset.cookies = "escolhidos";
     setAberto(false);
   };
 
@@ -47,9 +57,10 @@ export function AvisoCookies() {
     <section
       role="region"
       aria-labelledby={`${id}-titulo`}
-      className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-[760px] rounded-[12px] border border-linha bg-white p-4 shadow-[0_10px_40px_rgba(33,33,33,0.18)] sm:p-5"
+      data-aviso-cookies=""
+      className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-[760px] rounded-[24px] border border-vinho/10 bg-white p-4 shadow-[0_10px_40px_rgba(48,36,38,0.18)] sm:p-5"
     >
-      <h2 id={`${id}-titulo`} className="font-titulo text-[1rem] font-semibold text-tinta">
+      <h2 id={`${id}-titulo`} className="titulo-cherry text-[1.0625rem] text-cacau">
         {t.titulo}
       </h2>
       <p className="mt-1 text-[0.8125rem] leading-relaxed text-grafite">
@@ -140,3 +151,9 @@ export function BotaoPreferenciasCookies({ className = "" }: { className?: strin
     </button>
   );
 }
+
+/**
+ * Roda no <head>, antes da pintura: quem já escolheu os cookies ganha
+ * data-cookies="escolhidos" no <html>, e o CSS esconde o aviso que veio no HTML.
+ */
+export const SCRIPT_COOKIES_ESCOLHIDOS = `try{var c=JSON.parse(localStorage.getItem("bn:cookies:v1")||"null");if(c&&typeof c.desempenho==="boolean")document.documentElement.dataset.cookies="escolhidos"}catch(e){}`;

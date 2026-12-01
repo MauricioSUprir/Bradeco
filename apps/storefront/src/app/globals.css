@@ -656,3 +656,8 @@ body {
     animation: none;
   }
 }
+
+/* quem já escolheu os cookies não vê o aviso (marcado no <head>, antes da pintura) */
+html[data-cookies="escolhidos"] [data-aviso-cookies] {
+  display: none;
+}

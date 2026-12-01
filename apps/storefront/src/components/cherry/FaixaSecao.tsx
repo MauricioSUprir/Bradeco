@@ -3,6 +3,7 @@ import { CardPorSlug } from "@/components/produto/CardPorSlug";
 import { ItemPrateleira, Prateleira } from "@/components/home/Prateleira";
 import { TituloSecao } from "@/components/home/TituloSecao";
 import { ProdutosLocaisDestaque } from "@/components/produto/ProdutosLocaisDestaque";
+import { Adiado } from "@/components/efeitos/Adiado";
 
 /**
  * Prateleira de produtos (carrossel ou grade). Com `cor`, vira uma faixa de
@@ -18,6 +19,7 @@ export function FaixaSecao({
   cor,
   comLocais = false,
   grade = false,
+  adiar = true,
 }: {
   id: string;
   sobre: string;
@@ -29,8 +31,20 @@ export function FaixaSecao({
   comLocais?: boolean;
   /** em grade (várias fileiras) em vez de carrossel */
   grade?: boolean;
+  /** monta os cards só quando a prateleira chega perto da tela (abaixo da dobra) */
+  adiar?: boolean;
 }) {
   if (produtos.length < 4) return null;
+  const prateleira = (
+    <Prateleira rotulo={titulo}>
+      {comLocais && <ProdutosLocaisDestaque emPrateleira />}
+      {produtos.map((p) => (
+        <ItemPrateleira key={p.slug}>
+          <CardPorSlug slug={p.slug} />
+        </ItemPrateleira>
+      ))}
+    </Prateleira>
+  );
   return (
     <section
       aria-labelledby={id}
@@ -50,15 +64,11 @@ export function FaixaSecao({
                 </li>
               ))}
             </ul>
+          ) : adiar ? (
+            // altura de um card com as setas: o lugar já fica reservado
+            <Adiado altura="clamp(392px, 70vw, 470px)">{prateleira}</Adiado>
           ) : (
-            <Prateleira rotulo={titulo}>
-              {comLocais && <ProdutosLocaisDestaque emPrateleira />}
-              {produtos.map((p) => (
-                <ItemPrateleira key={p.slug}>
-                  <CardPorSlug slug={p.slug} />
-                </ItemPrateleira>
-              ))}
-            </Prateleira>
+            prateleira
           )}
         </div>
       </div>

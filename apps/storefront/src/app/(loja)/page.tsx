@@ -17,6 +17,7 @@ import { NuvemMarcas } from "@/components/cherry/NuvemMarcas";
 import { Convite3D } from "@/components/cherry/Convite3D";
 import { PorQueCherry } from "@/components/cherry/PorQueCherry";
 import { VitrineToda } from "@/components/cherry/VitrineToda";
+import { Adiado } from "@/components/efeitos/Adiado";
 import { LOJA } from "@/lib/loja";
 
 // URL canônica da home (cada loja já tem o próprio domínio no metadataBase)
@@ -166,7 +167,9 @@ export default function Home() {
         />
       ))}
       <NuvemMarcas marcas={nuvem} />
-      <VitrineToda excluir={[...usados]} />
+      <Adiado altura="1600px">
+        <VitrineToda excluir={[...usados]} />
+      </Adiado>
       <PorQueCherry />
     </>
   );

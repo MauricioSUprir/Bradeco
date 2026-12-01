@@ -10,7 +10,7 @@ import { PREVIA } from "@/lib/previa";
 import { Analytics } from "@/components/layout/Analytics";
 import { GOOGLE_IDS } from "@/lib/google";
 import { Celebracao } from "@/components/efeitos/Vidro";
-import { AvisoCookies } from "@/components/rastreio/AvisoCookies";
+import { AvisoCookies, SCRIPT_COOKIES_ESCOLHIDOS } from "@/components/rastreio/AvisoCookies";
 import { Rastreio } from "@/components/rastreio/Rastreio";
 import { SincronizaEstoque } from "@/components/layout/SincronizaEstoque";
 import { DesenhosDaMarca } from "@/components/layout/Logo";
@@ -86,7 +86,11 @@ const HOSTS_EXTERNOS = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" data-loja={LOJA_ID} className={`${titulo.variable} ${texto.variable}`}>
+    // suppressHydrationWarning: o script abaixo marca o <html> antes do React chegar
+    <html lang="pt-BR" data-loja={LOJA_ID} className={`${titulo.variable} ${texto.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_COOKIES_ESCOLHIDOS }} />
+      </head>
       <body>
         <DesenhosDaMarca />
         {HOSTS_EXTERNOS.map((host) => (

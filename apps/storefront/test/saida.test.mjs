@@ -41,10 +41,14 @@ test("prévia fica fora do Google; o site oficial entra, com o mapa do site", { 
 
 test("home com muitos produtos, cada um com preço", { skip: semBuild }, () => {
   const home = ler("index.html");
+  // os cards da primeira parte já vêm no HTML, cada um com preço
   const cards = (home.match(/<article/g) ?? []).length;
-  assert.ok(cards >= 120, `só ${cards} produtos na home`);
+  assert.ok(cards >= 15, `só ${cards} produtos no HTML da home`);
   const precos = (home.match(/R\$\s?\d/g) ?? []).length;
   assert.ok(precos >= cards, `${precos} preços para ${cards} produtos`);
+  // as prateleiras de baixo montam ao chegar perto da tela: os produtos vão na página pelo slug
+  const slugs = new Set([...home.matchAll(/slug\\":\\"([^"\\]+)/g)].map((m) => m[1]));
+  assert.ok(slugs.size >= 150, `só ${slugs.size} produtos na página`);
 });
 
 test("loja 3D e o caminho para ela existem", { skip: semBuild }, () => {
