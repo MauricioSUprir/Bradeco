@@ -64,3 +64,20 @@ O navegador nunca decide valor. O site manda só **o que** a pessoa quer (SKU e 
    - revisão jurídica dos textos legais;
    - ~~tirar o modo prévia~~ (feito em 1º/12/2026: o site já está no Google);
    - Google e Meta com as contas da Cherry.
+
+## 7. Andamento (1º/12/2026)
+
+**Pronto no código (com testes):**
+- Servidor de vendas (`apps/servidor/src/pedidos.mjs`): cotação no Melhor Envio, pedido com total do servidor, Mercado Pago Checkout Pro (Pix só Pix, com 3%; cartão em até 3x), aviso de pagamento conferido na API e com assinatura, e-mail para a cliente e para a loja, banco Postgres.
+- Checkout novo do site (`/checkout`) e página de volta do pagamento (`/checkout/retorno`), testados de ponta a ponta com Mercado Pago e Melhor Envio de mentira.
+
+**Falta (com a loja):**
+1. Conta do **Mercado Pago** no CNPJ da Bradeco:
+   - copiar o Access Token de produção;
+   - em Webhooks, cadastrar `https://<servidor>/webhooks/mercadopago` (evento Pagamentos) e copiar a chave secreta;
+   - ligar o **parcelamento sem juros em até 3x** (custo de parcelamento assumido pelo vendedor).
+2. Conta no **Melhor Envio**: gerar o token e cadastrar o endereço de Vinhedo como origem.
+3. Conta no **Brevo**: chave da API e um e-mail remetente verificado (ex.: contato@domínio da loja).
+4. **Banco** Postgres (Supabase grátis serve) e o **servidor no Render**, com as variáveis do `.env.example` (seção Vendas).
+5. Teste com usuários de teste do Mercado Pago; depois, no site, `NEXT_PUBLIC_SERVIDOR_URL` e `NEXT_PUBLIC_VENDAS_ABERTAS=1`.
+6. Contador: o CNAE da Bradeco é atacadista (4646-0/01); conferir se precisa incluir o varejista (4772-5/00) para vender ao consumidor e emitir a nota.

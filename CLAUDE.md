@@ -14,7 +14,7 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
 | Pasta | O que é |
 |---|---|
 | `apps/storefront` | site em Next.js 15, exportado como estático |
-| `apps/servidor` | servidor próprio (Node 22 + Express, em construção, testes em `node:test`): login por código no e-mail e o cadastro de CNPJ do tempo do B2B (fora de uso no varejo) |
+| `apps/servidor` | servidor próprio (Node 22 + Express, testes em `node:test`): **vendas** (`pedidos.mjs`: cotação de frete no Melhor Envio, pedido com total calculado aqui, pagamento no Mercado Pago Checkout Pro, aviso de pagamento conferido na API, e-mails), login por código no e-mail e o cadastro de CNPJ do tempo do B2B (fora de uso no varejo). Banco: Postgres por `DATABASE_URL` (`repositorio-pg.mjs`) |
 
 ## 3. Regras de trabalho
 
@@ -55,6 +55,7 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
   - prédio vinho e piso rosado.
 
   As medidas ficam no topo de `components/loja3d/cena.ts` (`RAIO_SALAO`, `MEIA_FRENTE`, `MEIA_FUNDO`).
+- **Fluxo de compra (1º/12/2026):** `/checkout` (CheckoutCherry) manda ao servidor só SKU, quantidade, CEP, endereço, frete escolhido e Pix/cartão; o servidor cota o frete de novo, calcula o total, cria o pedido (número `CB1001`...) e a preferência do Mercado Pago; a pessoa paga lá e volta para `/checkout/retorno`, que pede a conferência. Pedido só vira **pago** com o pagamento aprovado na API do Mercado Pago, em BRL e no valor exato; valor diferente vira **divergente** e avisa a loja. O e-mail para a loja traz CPF e endereço para a NF-e e a etiqueta.
 - **Compras fechadas** até o pagamento de verdade existir (`NEXT_PUBLIC_VENDAS_ABERTAS`, `lib/vendas.ts`): dá para ver preço e montar a sacola, mas o checkout só avisa "as compras abrem em breve". Nada de pedido de demonstração, nada de frete simulado na página do produto e o feed do Google/Meta sai vazio.
 - **Regras de venda (decididas em 1º/12/2026)** em `apps/storefront/src/lib/regras-venda.json`, lido pelo site e pelo servidor: **3% de desconto no Pix** (sobre os produtos), **até 3x sem juros** (parcela mínima R$ 30), **frete grátis acima de R$ 199**, sem boleto, sem retirada, sem pedido mínimo. O site só anuncia as condições com as compras abertas; antes disso a faixa do topo avisa "Vem aí".
 - Ainda **a definir** com a loja: domínio (por enquanto o endereço do Render), pagamento (o rodapé esconde os meios até lá) e regras comerciais (frete, cupom, brinde).

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { CheckoutCherry } from "@/components/checkout/CheckoutCherry";
+import { TopoCheckout } from "@/components/checkout/TopoCheckout";
 import { copy } from "@/lib/copy";
 import { VENDAS_ABERTAS } from "@/lib/vendas";
 
@@ -25,5 +26,12 @@ export default function PaginaCheckout() {
       </div>
     );
   }
-  return <CheckoutForm />;
+  return (
+    <>
+      <TopoCheckout />
+      <main id="conteudo">
+        <CheckoutCherry />
+      </main>
+    </>
+  );
 }

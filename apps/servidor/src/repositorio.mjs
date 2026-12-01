@@ -6,6 +6,7 @@
  */
 export function criarRepositorioMemoria() {
   const colecoes = new Map();
+  const contadores = new Map();
   const col = (nome) => {
     if (!colecoes.has(nome)) colecoes.set(nome, new Map());
     return colecoes.get(nome);
@@ -23,6 +24,12 @@ export function criarRepositorioMemoria() {
     },
     async listar(nome, filtro = () => true) {
       return [...col(nome).values()].filter(filtro).map(copia);
+    },
+    /** próximo número de uma sequência (1, 2, 3...), sem repetir */
+    async proximo(nome) {
+      const n = (contadores.get(nome) ?? 0) + 1;
+      contadores.set(nome, n);
+      return n;
     },
   };
 }
