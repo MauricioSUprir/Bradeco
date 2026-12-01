@@ -1,0 +1,6 @@
+{
+  "_sobre": "SKUs fora da venda até alguém conferir o custo no Hub: o custo de lá está fora da curva e o preço (custo × 2) sairia errado. Saem sem preço e sem estoque em toda aplicação de preço (scripts/aplicar-preco-varejo.mjs). Para liberar, tirar daqui depois de corrigir o custo no Hub.",
+  "1378NV": "K.PRO 8.38 Louro Claro Dourado Pérola: custo R$ 2,69 no Hub em 1º/12/2026 (colorações K.Pro: preço mediano R$ 34,00)",
+  "940": "K.PRO 0.22 Tonalizante Corretor Verde Soft 60g: custo R$ 5,39 no Hub em 1º/12/2026",
+  "1373NV": "K.PRO 6.34 Caviar Color Louro Escuro Bronze: custo R$ 5,84 no Hub em 1º/12/2026"
+}

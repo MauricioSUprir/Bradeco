@@ -28,14 +28,21 @@ export function reaisParaCentavos(reais) {
 
 /**
  * Aplica a regra a um catálogo (o formato de dados-hub.json).
- * `custos`: Map sku → custo em centavos. Devolve um catálogo NOVO, com a
- * política marcada, e a lista de SKUs que ficaram sem preço.
+ * `custos`: Map sku → custo em centavos; `emConferencia`: SKUs com custo
+ * suspeito, que ficam fora da venda. Devolve um catálogo NOVO, com a
+ * política marcada, e as listas de SKUs que ficaram sem preço.
  */
-export function aplicarPrecoVarejo(catalogo, custos) {
+export function aplicarPrecoVarejo(catalogo, custos, emConferencia = new Set()) {
   const semCusto = [];
+  const conferir = [];
   const produtos = catalogo.produtos.filter((p) => !ehProvador(p.titulo)).map((p) => ({
     ...p,
     variantes: p.variantes.map((v) => {
+      // custo suspeito no Hub (scripts/skus-em-conferencia.json): fora da venda até conferir
+      if (emConferencia.has(String(v.sku))) {
+        conferir.push(String(v.sku));
+        return { ...v, precoDe: null, precoPor: 0, estoque: 0 };
+      }
       const preco = precoVarejo(custos.get(String(v.sku)));
       if (preco === null) {
         semCusto.push(String(v.sku));
@@ -45,7 +52,7 @@ export function aplicarPrecoVarejo(catalogo, custos) {
       return { ...v, precoDe: null, precoPor: preco };
     }),
   }));
-  return { catalogo: { ...catalogo, politicaPreco: POLITICA_PRECO, produtos }, semCusto };
+  return { catalogo: { ...catalogo, politicaPreco: POLITICA_PRECO, produtos }, semCusto, emConferencia: conferir };
 }
 
 /**

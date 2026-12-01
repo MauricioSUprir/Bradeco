@@ -67,3 +67,17 @@ test("provador (tester) sai do catálogo de varejo", () => {
   const { catalogo: novo } = aplicarPrecoVarejo(comProvador, new Map([["X-1", 500]]));
   assert.equal(novo.produtos.some((p) => p.slug === "p"), false);
 });
+
+test("SKU em conferência (custo suspeito no Hub) sai sem preço e sem estoque, mesmo com custo", () => {
+  const catalogo = { produtos: [{ titulo: "K.PRO 8.38", variantes: [{ sku: "1378NV", precoPor: 999, precoDe: null, estoque: 20 }, { sku: "OK1", precoPor: 0, precoDe: null, estoque: 5 }] }] };
+  const custos = new Map([["1378NV", 269], ["OK1", 1000]]);
+  const { catalogo: novo, emConferencia } = aplicarPrecoVarejo(catalogo, custos, new Set(["1378NV"]));
+  assert.deepEqual(novo.produtos[0].variantes.map((v) => [v.sku, v.precoPor, v.estoque]), [["1378NV", 0, 0], ["OK1", 2000, 5]]);
+  assert.deepEqual(emConferencia, ["1378NV"]);
+});
+
+test("a lista de conferência do repositório tem os SKUs com custo fora da curva", async () => {
+  const { readFileSync } = await import("node:fs");
+  const lista = JSON.parse(readFileSync(new URL("../scripts/skus-em-conferencia.json", import.meta.url), "utf8"));
+  for (const sku of ["1378NV", "940", "1373NV"]) assert.ok(lista[sku], sku);
+});

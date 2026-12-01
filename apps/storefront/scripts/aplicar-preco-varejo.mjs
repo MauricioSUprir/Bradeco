@@ -27,8 +27,11 @@ if (!arquivoCustos) {
 
 const bruto = JSON.parse(readFileSync(arquivoCustos, "utf8"));
 const custos = new Map(Object.entries(bruto).map(([sku, reais]) => [sku, reaisParaCentavos(reais)]));
-const { catalogo: novo, semCusto } = aplicarPrecoVarejo(catalogo, custos);
+const conferencia = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "skus-em-conferencia.json"), "utf8"));
+const emConferencia = new Set(Object.keys(conferencia).filter((k) => !k.startsWith("_")));
+const { catalogo: novo, semCusto, emConferencia: fora } = aplicarPrecoVarejo(catalogo, custos, emConferencia);
 writeFileSync(CATALOGO, JSON.stringify(novo));
 const total = novo.produtos.reduce((n, p) => n + p.variantes.length, 0);
-console.log(`Preço de varejo aplicado em ${total - semCusto.length} de ${total} variações.`);
+console.log(`Preço de varejo aplicado em ${total - semCusto.length - fora.length} de ${total} variações.`);
 if (semCusto.length) console.log(`Sem custo (ficaram sem preço e sem estoque): ${semCusto.length}`);
+if (fora.length) console.log(`Em conferência (custo suspeito, fora da venda): ${fora.join(", ")}`);
