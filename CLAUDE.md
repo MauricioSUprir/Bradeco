@@ -23,7 +23,8 @@ Loja online de **varejo** (consumidor final) da marca **Cherry Beauty**: maquiag
   - O catálogo publicado guarda **só o preço final**. O custo nunca entra no repositório (o `.gitignore` barra `custos*.json`).
   - Produto sem custo sai sem preço e sem estoque. Nunca herdar o preço de distribuidora (o "preço" que vem da API de loja do Hub).
   - Enquanto o custo não chega, o catálogo vem sem preço (`politicaPreco: "aguardando-custo"`): o site mostra "Preço em breve", não deixa comprar, e o feed do Google/Meta e os dados estruturados saem sem preço.
-  - **Estado em 30/11/2026:** custos tirados do Hub (ferramenta de leitura) para as 1.614 variações com estoque e aplicados (1.610 com preço; provadores fora). É uma foto do dia: para atualizar, rodar de novo `aplicar-preco-varejo.mjs` com um `custos.json` novo, ou montar a sincronização diária com a chave do Hub no Render.
+  - **Estado em 30/11/2026:** custos tirados do Hub (ferramenta de leitura) para as 1.614 variações com estoque e aplicados (1.610 com preço; provadores fora). É uma foto do dia: para atualizar, rodar de novo `aplicar-preco-varejo.mjs` com um `custos.json` novo.
+- **Atualização automática pelo Hub, de 15 em 15 dias** (dias 1 e 16, 07:30; pedido do Mauricio em 04/12/2026): `.github/workflows/atualizar-catalogo.yml` pega o catálogo que o robô do BeautyNow baixou do Hub às 06:00 (repositório `teste`) e aplica `scripts/catalogo-do-hub.mjs`. Estoque, produtos e fotos vêm do Hub; o preço fica o que já estava. Produto novo entra sem preço até o custo ser importado à mão. Commit na `main` = o Render republica.
 - **Identidade vem do servidor:** sessão emitida pelo servidor depois do código por e-mail. Nada de senha ou hash no código do site.
 - Preços **sempre em centavos** (inteiro). Formatação só na borda de apresentação.
 - Textos de interface em pt-BR, centralizados em `src/lib/copy/`.
