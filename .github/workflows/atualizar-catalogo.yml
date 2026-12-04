@@ -1,0 +1,82 @@
+name: Atualizar catálogo pelo Hub
+
+# Robô da Cherry Beauty, de 15 em 15 dias (dias 1 e 16; pedido do Mauricio
+# em 04/12/2026). Pega o catálogo que o robô do BeautyNow baixou do Hub
+# naquela manhã (repositório público MauricioSUprir/teste, 06:00) e aplica as
+# regras da Cherry (scripts/catalogo-do-hub.mjs): estoque, produtos e fotos
+# do Hub; preço de varejo = custo × 2,0, mantido de quando o custo foi
+# importado. Produto novo sem custo fica no site sem vender até o custo ser
+# importado (scripts/aplicar-preco-varejo.mjs, à mão: o custo não entra no
+# repositório). Ao commitar na main, o Render republica o site sozinho.
+#
+# Para rodar fora do horário: Actions → "Atualizar catálogo pelo Hub" →
+# Run workflow, ou edite .github/disparar-catalogo.txt.
+
+on:
+  schedule:
+    - cron: "30 10 1,16 * *" # 07:30 no horário de Brasília, dias 1 e 16
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - ".github/disparar-catalogo.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-catalogo
+  cancel-in-progress: false
+
+env:
+  FONTE: https://raw.githubusercontent.com/MauricioSUprir/teste/claude/beauty-now-ecommerce-fbfxh2/apps/storefront/src/lib/catalogo/dados-hub.json
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Baixar o catálogo do Hub (robô do BeautyNow)
+        run: |
+          set -e
+          curl -fsSL --retry 3 "$FONTE" -o /tmp/hub.json
+          echo "catálogo do Hub de $(jq -r '.atualizadoEm' /tmp/hub.json): $(jq '.produtos | length' /tmp/hub.json) produtos"
+
+      - name: Aplicar as regras da Cherry
+        working-directory: apps/storefront
+        run: node scripts/atualizar-do-hub.mjs /tmp/hub.json
+
+      - run: npm ci --workspace=@cherry-beauty/site --include-workspace-root=false
+
+      - name: Testes do catálogo
+        working-directory: apps/storefront
+        run: npm test
+
+      - name: Conferir o fundo das fotos (produtos novos)
+        working-directory: apps/storefront
+        run: |
+          node scripts/fundo-das-fotos.mjs || echo "fotos: mantive a lista anterior"
+
+      - name: Commitar (o Render republica)
+        run: |
+          set -e
+          CAT=apps/storefront/src/lib/catalogo/dados-hub.json
+          # só o carimbo de data mudou = nada novo
+          git show "HEAD:$CAT" | jq -S 'del(.atualizadoEm)' > /tmp/antes.json
+          jq -S 'del(.atualizadoEm)' "$CAT" > /tmp/depois.json
+          if cmp -s /tmp/antes.json /tmp/depois.json; then
+            echo "Nada novo no Hub: nada a publicar."
+            exit 0
+          fi
+          git add "$CAT" apps/storefront/src/lib/catalogo/fotos-fundo.json
+          git config user.name "robo-catalogo"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(catalogo): atualização automática pelo Hub"
+          git push origin HEAD:main
+          echo "Catálogo novo na main: o Render republica o site."

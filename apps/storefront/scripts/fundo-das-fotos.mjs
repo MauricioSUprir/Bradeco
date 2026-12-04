@@ -67,6 +67,12 @@ await Promise.all(
     }
   })
 );
+// muita foto sem baixar = o Hub estava fora: mantém a lista que já existe
+// (senão toda foto viraria "fundo branco" e apareceria como quadrado na cor)
+if (falhas > ids.length * 0.1) {
+  console.error(`fotos: ${falhas} de ${ids.length} não baixaram; mantive fotos-fundo.json como estava`);
+  process.exit(1);
+}
 fora.sort((a, b) => Number(a) - Number(b));
 writeFileSync(
   new URL("fotos-fundo.json", RAIZ),
